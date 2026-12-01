@@ -201,6 +201,27 @@ def test_successful_sources_produce_ok_report(monkeypatch, registry):
     assert result["stored"] == 3
 
 
+def test_registry_refresh_preserves_edited_obsidian_notes(monkeypatch, registry):
+    monkeypatch.setattr(collector, "fetch_minzdrav_page", lambda **kw: {
+        "Data": [russian_item()], "TotalRecords": 1,
+    })
+    item = international_item()
+    monkeypatch.setattr(collector, "fetch_aao_hnsf_guidelines", lambda: [item])
+    collector.sync(5)
+
+    edited_note = collector.VAULT_DIR / "minzdrav-recovery-1.md"
+    original = edited_note.read_text(encoding="utf-8")
+    reviewed = original.replace("needs-human-review", "reviewed") + "\nРучная заметка.\n"
+    edited_note.write_text(reviewed, encoding="utf-8")
+    pristine_note = collector.VAULT_DIR / f"aao_hnsf-{item['external_id']}.md"
+
+    item["version"] = "2026 update (corrected)"
+    collector.sync(5)
+
+    assert edited_note.read_text(encoding="utf-8") == reviewed
+    assert item["version"] in pristine_note.read_text(encoding="utf-8")
+
+
 def test_remote_snapshot_does_not_change_original_registry_or_notes(monkeypatch, registry):
     original = registry.read_text()
     vault = collector.VAULT_DIR

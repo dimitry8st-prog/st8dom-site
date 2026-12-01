@@ -95,6 +95,7 @@ def load_registry() -> dict[tuple[str, str], dict]:
 
 def write_registry_and_notes(registry: dict[tuple[str, str], dict]) -> int:
     """Нормализует профили и сохраняет текущий реестр без сетевых запросов."""
+    previous_registry = load_registry()
     for item in registry.values():
         item["specialty_tags"] = list(classify_guideline_specialties(item))
     items = sorted(
@@ -109,7 +110,17 @@ def write_registry_and_notes(registry: dict[tuple[str, str], dict]) -> int:
     VAULT_DIR.mkdir(parents=True, exist_ok=True)
     for item in items:
         note = VAULT_DIR / _safe_filename(item["source_key"], item["external_id"])
-        note.write_text(render_obsidian_note(item), encoding="utf-8")
+        rendered = render_obsidian_note(item).encode("utf-8")
+        if note.exists():
+            existing = note.read_bytes()
+            previous = previous_registry.get((item["source_key"], item["external_id"]))
+            # Перезаписываем только прежнюю автоматически созданную версию.
+            # Любые ручные правки, в том числе отметки ревью, оставляем как есть.
+            if existing == rendered or previous is None:
+                continue
+            if existing != render_obsidian_note(previous).encode("utf-8"):
+                continue
+        note.write_bytes(rendered)
     return len(items)
 
 
