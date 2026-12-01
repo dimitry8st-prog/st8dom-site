@@ -34,8 +34,29 @@
     {% if article.disclaimer %}<aside class="medical-notice"><strong>Важно</strong><p>{{ article.disclaimer }}</p></aside>{% endif %}
 
     <div class="publication__body">
+      {% set diagram = namespace(skip=false) %}
       {% for block in article.body_blocks %}
-        {% if block.type == 'heading' and block.level == 2 %}
+        {% if article.slug == 'claude-protiv-kvantovogo-shchita-2026' and block.type == 'heading' and block.text == 'Концептуальная схема долгосрочного технологического риска' %}
+          <h2>{{ block.text }}</h2>
+          <figure style="margin:1.5rem 0;text-align:center">
+            <svg viewBox="0 0 640 460" width="640" style="width:100%;height:auto;max-width:640px" role="img" aria-labelledby="risk-title risk-desc" xmlns="http://www.w3.org/2000/svg">
+              <title id="risk-title">Концептуальная схема долгосрочного технологического риска</title>
+              <desc id="risk-desc">ИИ и квантовые вычисления ускоряют математические открытия и криптоанализ, что может изменить оценки стойкости и потребовать пересмотра архитектуры защиты.</desc>
+              <rect x="10" y="12" width="300" height="90" rx="14" fill="#192b47" stroke="#7194c9" stroke-width="2"/>
+              <rect x="330" y="12" width="300" height="90" rx="14" fill="#192b47" stroke="#7194c9" stroke-width="2"/>
+              <g fill="#eaf1ff" font-size="21" font-weight="600" text-anchor="middle" font-family="system-ui,sans-serif"><text x="160" y="46">Искусственный</text><text x="160" y="73">интеллект</text><text x="480" y="46">Квантовые</text><text x="480" y="73">вычисления</text></g>
+              <g fill="none" stroke="#8ba9d5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M160 102 V122 H480 V102 M320 122 V151 M311 142 L320 151 L329 142"/><path d="M320 235 V270 M311 261 L320 270 L329 261"/><path d="M320 342 V377 M311 368 L320 377 L329 368"/></g>
+              <rect x="30" y="155" width="580" height="80" rx="14" fill="#192b47" stroke="#7194c9" stroke-width="2"/>
+              <rect x="30" y="274" width="580" height="68" rx="14" fill="#49351e" stroke="#e8aa53" stroke-width="2"/>
+              <rect x="30" y="381" width="580" height="68" rx="14" fill="#173c36" stroke="#6abca7" stroke-width="2"/>
+              <g fill="#eaf1ff" font-size="21" text-anchor="middle" font-family="system-ui,sans-serif"><text x="320" y="186">Ускорение математических</text><text x="320" y="213">открытий и криптоанализа</text><text x="320" y="302">Потенциальное изменение оценок</text><text x="320" y="328">криптографической стойкости</text><text x="320" y="408">Пересмотр архитектуры защиты</text><text x="320" y="432" font-size="16">Гибкость · тестирование · обновление стандартов</text></g>
+            </svg>
+            <figcaption>Концептуальная схема ДИС. Возможные причинные связи, а не доказанный взлом или прогноз его сроков.</figcaption>
+          </figure>
+          {% set diagram.skip = true %}
+        {% elif diagram.skip and block.type != 'heading' %}
+        {% elif block.type == 'heading' and block.level == 2 %}
+          {% set diagram.skip = false %}
           <h2>{{ block.text }}</h2>
         {% elif block.type == 'heading' %}
           <h3>{{ block.text }}</h3>
