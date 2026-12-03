@@ -777,6 +777,11 @@ def ensure_editorial_seed() -> None:
         datetime(2026, 11, 25, 19, 16, tzinfo=timezone.utc),
     )
 
+    ensure_published_content_package(
+        "chronic-insomnia-lemborexant-2026-12-03.json",
+        datetime(2026, 12, 3, 18, 0, tzinfo=timezone.utc),
+    )
+
     db.session.commit()
 
 
