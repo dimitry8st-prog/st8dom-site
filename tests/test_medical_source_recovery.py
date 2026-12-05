@@ -72,9 +72,22 @@ def test_minzdrav_stops_after_bounded_failures(monkeypatch, status, attempts):
     assert len(calls) == attempts
 
 
+def test_minzdrav_does_not_retry_tls_validation_failure(monkeypatch):
+    pauses = []
+    monkeypatch.setattr(guidelines.time, "sleep", pauses.append)
+
+    def post(*args, **kwargs):
+        raise requests.exceptions.SSLError("certificate validation failed")
+
+    with pytest.raises(requests.exceptions.SSLError):
+        guidelines.fetch_minzdrav_page(request_post=post)
+    assert pauses == []
+
+
 @pytest.mark.parametrize("payload", [
     [], {}, {"Data": [None], "TotalRecords": 1},
-    {"Data": [], "TotalRecords": 25}, {"Data": [], "TotalRecords": -1},
+    {"Data": [], "TotalRecords": 0}, {"Data": [], "TotalRecords": 25},
+    {"Data": [], "TotalRecords": -1},
     {"Data": [], "TotalRecords": True},
 ])
 def test_minzdrav_invalid_or_incomplete_page_is_not_success(payload):
@@ -84,7 +97,7 @@ def test_minzdrav_invalid_or_incomplete_page_is_not_success(payload):
 
 def test_minzdrav_does_not_follow_api_redirect():
     with pytest.raises(guidelines.GuidelineValidationError):
-        guidelines.fetch_minzdrav_page(request_post=lambda *a, **kw: response(302, payload={}))
+        guidelines.fetch_minzdrav_page(request_post=lambda *a, **kw: response(302, text=""))
 
 
 def test_aao_layout_change_is_reported_instead_of_green_empty_collection():
@@ -153,6 +166,8 @@ def test_failed_second_page_does_not_commit_partial_source(monkeypatch, registry
     result = collector.sync(5)
     ids = {row["external_id"] for row in json.loads(registry.read_text())["items"]}
     assert result["sources"]["minzdrav"]["ok"] is False
+    assert result["sources"]["minzdrav"]["failed_page"] == 2
+    assert result["sources"]["minzdrav"]["scanned"] == 1
     assert "recovery-1" not in ids
     assert "old-1" in ids and international_item()["external_id"] in ids
 
@@ -244,16 +259,50 @@ def test_remote_snapshot_does_not_change_original_registry_or_notes(monkeypatch,
 
 def test_remote_export_reuses_one_session_across_pages_and_restores_fetch(monkeypatch, registry):
     calls = []
-    def page(**kwargs):
-        calls.append(kwargs)
-        return {"Data": [russian_item()], "TotalRecords": 100 if len(calls) == 1 else 2}
-    monkeypatch.setattr(collector, "fetch_minzdrav_page", page)
+    original_fetch = collector.fetch_minzdrav_page
+
+    def post(session, url, **kwargs):
+        calls.append((session, kwargs["json"]["currentPage"]))
+        return response(payload={"Data": [russian_item()], "TotalRecords": 2})
+
+    monkeypatch.setattr(requests.Session, "post", post)
     monkeypatch.setattr(collector, "fetch_aao_hnsf_guidelines", lambda: [international_item()])
     snapshot = export_snapshot(pages=2)
     assert snapshot["result"]["ok"] is True
     assert len(calls) == 2
-    assert calls[0]["request_post"].__self__ is calls[1]["request_post"].__self__
-    assert collector.fetch_minzdrav_page is page
+    assert calls[0][0] is calls[1][0]
+    assert [page for _, page in calls] == [1, 2]
+    assert collector.fetch_minzdrav_page is original_fetch
+
+
+@pytest.mark.parametrize("recovers", [True, False])
+def test_remote_export_spaces_connection_retries_and_reports_outcome(monkeypatch, registry, recovers):
+    pauses, timeouts = [], []
+    monkeypatch.setattr(guidelines.time, "sleep", pauses.append)
+    monkeypatch.setattr(collector, "fetch_aao_hnsf_guidelines", lambda: [international_item()])
+
+    def post(self, url, **kwargs):
+        timeouts.append(kwargs["timeout"])
+        if len(timeouts) < 3 or not recovers:
+            raise requests.ConnectTimeout("private connection details")
+        return response(payload={"Data": [russian_item()], "TotalRecords": 1})
+
+    monkeypatch.setattr(requests.Session, "post", post)
+    snapshot = export_snapshot()
+    result = snapshot["result"]
+    minzdrav = result["sources"]["minzdrav"]
+    assert timeouts == [(10, 35)] * 3 and pauses == [1, 2, 30]
+    assert result["ok"] is recovers
+    assert result["sources"]["aao_hnsf"]["ok"] is True
+    assert minzdrav["elapsed_seconds"] >= 0
+    if recovers:
+        assert minzdrav["scanned"] == 1
+        assert "failed_page" not in minzdrav
+    else:
+        assert minzdrav["error"] == "ConnectTimeout"
+        assert minzdrav["failed_page"] == 1 and minzdrav["scanned"] == 0
+        assert {item["source_key"] for item in snapshot["items"]} == {"aao_hnsf"}
+        assert "private connection details" not in json.dumps(snapshot)
 
 
 def test_snapshot_merge_preserves_existing_cards_after_partial_remote_failure(monkeypatch, registry, tmp_path):

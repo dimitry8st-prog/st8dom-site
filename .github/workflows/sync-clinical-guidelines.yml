@@ -56,7 +56,7 @@ jobs:
           SSH_USER: ${{ secrets.SSH_USER }}
           SSH_PRIVATE_KEY: ${{ secrets.SSH_KEY }}
         run: |
-          # Минздрав отвечает с VPS, но соединения с GitHub runners истекают.
+          # Сбор идёт с VPS, где ранее получали ответ Минздрава.
           # Ключ остаётся во временном файле, сетевой сбор не меняет БД портала.
           umask 077
           key_file="$RUNNER_TEMP/medical-sync-key"
@@ -90,6 +90,10 @@ jobs:
               summary.write("## Медицинские источники\n\n| Источник | Результат |\n| --- | --- |\n")
               for source, result in data["sources"].items():
                   status = "Проверен" if result["ok"] else "Ошибка: " + result["error"]
+                  if source == "minzdrav":
+                      status += f"; строк: {result['scanned']}, время: {result.get('elapsed_seconds', '—')} с"
+                      if "failed_page" in result:
+                          status += f", страница сбоя: {result['failed_page']}"
                   summary.write(f"| {source} | {status} |\n")
               summary.write(f"\nКарточек в сохранённом реестре: {data['stored']}.\n")
               if data["errors"]:

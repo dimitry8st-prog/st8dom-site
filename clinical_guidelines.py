@@ -229,7 +229,7 @@ class GuidelineValidationError(ValueError):
 
 def _retry_source_error(exc: Exception, attempt: int) -> bool:
     """Повторяем только временные сетевые/серверные сбои, максимум три запроса."""
-    if attempt >= 2:
+    if attempt >= 2 or isinstance(exc, requests.exceptions.SSLError):
         return False
     if isinstance(exc, (requests.Timeout, requests.ConnectionError)):
         time.sleep(attempt + 1)
@@ -411,7 +411,7 @@ def classify_guideline_specialties(item: dict) -> tuple[str, ...]:
 
 
 def fetch_minzdrav_page(
-    *, current_page: int = 1, timeout: int = 35, page_size: int = 25,
+    *, current_page: int = 1, timeout: int | tuple[int, int] = 35, page_size: int = 25,
     request_post=requests.post,
 ) -> dict:
     """Получает одну небольшую страницу, чтобы медленный источник не блокировал сайт."""
@@ -445,9 +445,9 @@ def fetch_minzdrav_page(
                 allow_redirects=False,
             )
             response.raise_for_status()
-            data = response.json()
             if 300 <= response.status_code < 400:
                 raise GuidelineValidationError("Минздрав: неожидаемое перенаправление API.")
+            data = response.json()
             if not isinstance(data, dict) or not isinstance(data.get("Data"), list):
                 raise RuntimeError("Минздрав вернул ответ без списка Data.")
             if any(not isinstance(row, dict) for row in data["Data"]):
@@ -455,7 +455,7 @@ def fetch_minzdrav_page(
             total = data.get("TotalRecords")
             if isinstance(total, bool) or not isinstance(total, int) or total < 0:
                 raise RuntimeError("Минздрав вернул некорректное число TotalRecords.")
-            if not data["Data"] and (current_page - 1) * page_size < total:
+            if not data["Data"] and (current_page == 1 or (current_page - 1) * page_size < total):
                 raise RuntimeError("Минздрав вернул пустую страницу до конца реестра.")
             return data
         except requests.RequestException as exc:

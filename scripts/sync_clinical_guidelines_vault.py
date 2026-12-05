@@ -6,6 +6,7 @@ import argparse
 import json
 import re
 import sys
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -191,8 +192,9 @@ def sync(pages: int, full: bool = False, registry_only: bool = False) -> dict:
     # Изменения источника сливаются только после успешного прохода всех его
     # запрошенных страниц. Другой источник проверяется даже при первом сбое.
     russian = {}
+    current_page = 1
+    started = time.monotonic()
     try:
-        current_page = 1
         while True:
             source_data = fetch_minzdrav_page(current_page=current_page, page_size=50)
             rows = source_data["Data"]
@@ -210,11 +212,14 @@ def sync(pages: int, full: bool = False, registry_only: bool = False) -> dict:
             if current_page > 40:
                 raise RuntimeError("Остановлено после 40 страниц: проверьте API Минздрава.")
         registry.update(russian)
-        sources["minzdrav"] = {"ok": True, "scanned": scanned, "matched": matched}
+        sources["minzdrav"] = {"ok": True}
     except (requests.RequestException, ValueError, RuntimeError) as exc:
         error = _source_error(exc)
-        sources["minzdrav"] = {"ok": False, "scanned": scanned, "matched": matched, "error": error}
+        sources["minzdrav"] = {"ok": False, "failed_page": current_page, "error": error}
         errors.append(f"minzdrav: {error}")
+    sources["minzdrav"].update(
+        scanned=scanned, matched=matched, elapsed_seconds=round(time.monotonic() - started, 2),
+    )
 
     international = []
     try:
