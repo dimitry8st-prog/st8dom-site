@@ -366,6 +366,11 @@ def ensure_editorial_seed() -> None:
     )
 
     ensure_published_content_package(
+        "anthropic-openai-pqc-2026-12-06.json",
+        datetime(2026, 12, 6, 17, 6, tzinfo=timezone.utc),
+    )
+
+    ensure_published_content_package(
         "claude-postquantum-2026-12-01.json",
         datetime(2026, 12, 1, 14, 49, tzinfo=timezone.utc),
     )
