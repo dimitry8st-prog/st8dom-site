@@ -54,6 +54,29 @@
             <figcaption>Концептуальная схема ДИС. Возможные причинные связи, а не доказанный взлом или прогноз его сроков.</figcaption>
           </figure>
           {% set diagram.skip = true %}
+        {% elif article.slug == 'anthropic-openai-postkvantovaya-kriptografiya-2026' and block.type == 'heading' and block.text == 'Концептуальная схема развития технологического риска' %}
+          <h2>{{ block.text }}</h2>
+          <figure style="margin:1.5rem 0;text-align:center">
+            <svg viewBox="0 0 640 610" width="640" style="width:100%;height:auto;max-width:640px" role="img" aria-labelledby="pqc-title pqc-desc" xmlns="http://www.w3.org/2000/svg">
+              <title id="pqc-title">Концептуальная схема развития технологического риска</title>
+              <desc id="pqc-desc">Развитие ИИ, выявление математических слабостей, ускоренная миграция, модернизация защиты и возможный рост расходов, новый цикл адаптации.</desc>
+              <g stroke="#7194c9" stroke-width="2" fill="#192b47"><rect x="30" y="12" width="580" height="75" rx="14"/><rect x="30" y="120" width="580" height="75" rx="14"/><rect x="30" y="523" width="580" height="75" rx="14"/></g>
+              <rect x="30" y="228" width="580" height="80" rx="14" fill="#49351e" stroke="#e8aa53" stroke-width="2"/>
+              <rect x="10" y="365" width="300" height="100" rx="14" fill="#173c36" stroke="#6abca7" stroke-width="2"/>
+              <rect x="330" y="365" width="300" height="100" rx="14" fill="#49351e" stroke="#e8aa53" stroke-width="2" stroke-dasharray="8 5"/>
+              <g fill="none" stroke="#8ba9d5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M320 87 V115 M312 107 L320 115 L328 107 M320 195 V223 M312 215 L320 223 L328 215 M320 308 V333 H160 V360 M152 352 L160 360 L168 352 M160 465 V493 H320 V518 M312 510 L320 518 L328 510"/><path stroke-dasharray="7 5" d="M320 333 H480 V360 M472 352 L480 360 L488 352 M480 465 V493 H320"/></g>
+              <g fill="#eaf1ff" font-family="system-ui,sans-serif" font-size="21" text-anchor="middle">
+                <text x="320" y="42" font-weight="600">Развитие искусственного интеллекта</text><text x="320" y="67" font-size="18">Anthropic · OpenAI</text>
+                <text x="320" y="150">Обнаружение математических</text><text x="320" y="176">слабостей криптографии</text>
+                <text x="320" y="258">Пересмотр сроков безопасности</text><text x="320" y="285" font-size="18">Миграция собственных систем — I полугодие 2027</text>
+                <text x="160" y="405">Модернизация</text><text x="160" y="433">систем защиты</text>
+                <text x="480" y="405">Потенциальный</text><text x="480" y="433">рост расходов</text>
+                <text x="320" y="552" font-weight="600">Новый цикл адаптации</text><text x="320" y="579">технологий и экономики</text>
+              </g>
+            </svg>
+            <figcaption>Концептуальная схема ДИС. Пунктиром обозначено предполагаемое экономическое последствие, пока не подтверждённое финансовыми раскрытиями.</figcaption>
+          </figure>
+          {% set diagram.skip = false %}
         {% elif diagram.skip and block.type != 'heading' %}
         {% elif block.type == 'heading' and block.level == 2 %}
           {% set diagram.skip = false %}
