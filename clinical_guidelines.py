@@ -2,14 +2,16 @@
 
 from __future__ import annotations
 
+import email.utils
 import hashlib
 import json
+import random
 import re
 import time
 from datetime import date, datetime, timezone
 from html import unescape
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import urljoin, urlparse
 
 import requests
 
@@ -20,10 +22,20 @@ from models import ClinicalGuideline, ClinicalGuidelineSpecialty
 MINZDRAV_API_URL = (
     "https://apicr.minzdrav.gov.ru/api.ashx?op=GetJsonClinrecsFilterV2"
 )
+MINZDRAV_API_HOST = "apicr.minzdrav.gov.ru"
 MINZDRAV_VIEW_URL = "https://cr.minzdrav.gov.ru/view-cr/{code_version}"
 AAO_HNSF_GUIDELINES_URL = (
     "https://www.entnet.org/quality-practice/quality-products/clinical-practice-guidelines/"
 )
+MAX_SOURCE_ATTEMPTS = 3
+RETRYABLE_STATUS_CODES = frozenset({429, 500, 502, 503, 504})
+NON_RETRYABLE_STATUS_CODES = frozenset({401, 403, 404})
+MINZDRAV_CONNECT_TIMEOUT = 10
+MINZDRAV_READ_TIMEOUT = 35
+CONNECT_TIMEOUT_EXTRA_BACKOFF = 30
+DEFAULT_COLLECTION_BUDGET_SECONDS = 900
+SNAPSHOT_SCHEMA_VERSION = 1
+MAX_OFFICIAL_REDIRECTS = 5
 
 # Международные источники не имеют единого API. Для каждого официального
 # каталога используется узкий адаптер и явный список профильных документов.
@@ -227,18 +239,173 @@ class GuidelineValidationError(ValueError):
     pass
 
 
-def _retry_source_error(exc: Exception, attempt: int) -> bool:
-    """Повторяем только временные сетевые/серверные сбои, максимум три запроса."""
-    if attempt >= 2 or isinstance(exc, requests.exceptions.SSLError):
+class SourceDeferredError(RuntimeError):
+    """Ожидание повтора превышает оставшийся бюджет запуска."""
+
+
+def _http_status(exc: Exception) -> int | None:
+    response = getattr(exc, "response", None)
+    if response is None:
+        return None
+    status = getattr(response, "status_code", None)
+    return status if isinstance(status, int) else None
+
+
+def parse_retry_after(value: str | None, *, now: datetime | None = None) -> float | None:
+    """Разбирает Retry-After в секундах или как HTTP-дату."""
+    if not isinstance(value, str):
+        return None
+    raw = value.strip()
+    if not raw:
+        return None
+    if raw.isdigit():
+        return float(int(raw))
+    try:
+        when = email.utils.parsedate_to_datetime(raw)
+    except (TypeError, ValueError, IndexError, OverflowError):
+        return None
+    if when.tzinfo is None:
+        when = when.replace(tzinfo=timezone.utc)
+    reference = now or datetime.now(timezone.utc)
+    return max(0.0, (when - reference).total_seconds())
+
+
+def failure_phase(exc: Exception) -> str:
+    """Краткая фаза сбоя без тел ответов и секретов."""
+    if isinstance(exc, requests.exceptions.SSLError):
+        return "tls"
+    if isinstance(exc, requests.ConnectTimeout):
+        return "connect"
+    if isinstance(exc, requests.ReadTimeout):
+        return "read"
+    if isinstance(exc, requests.Timeout):
+        return "timeout"
+    if isinstance(exc, requests.ConnectionError):
+        return "connect"
+    if isinstance(exc, SourceDeferredError):
+        return "deferred"
+    if isinstance(exc, GuidelineValidationError):
+        message = str(exc).casefold()
+        if "перенаправ" in message or "redirect" in message:
+            return "redirect"
+        if "домен" in message:
+            return "host"
+        return "validation"
+    status = _http_status(exc)
+    if status is not None:
+        return "http"
+    if isinstance(exc, (ValueError, RuntimeError, json.JSONDecodeError)):
+        return "schema"
+    return type(exc).__name__
+
+
+def _is_retryable_source_error(exc: Exception) -> bool:
+    if isinstance(exc, (requests.exceptions.SSLError, GuidelineValidationError, SourceDeferredError)):
+        return False
+    if isinstance(exc, (ValueError, RuntimeError, json.JSONDecodeError)) and not isinstance(
+        exc, requests.RequestException
+    ):
+        return False
+    status = _http_status(exc)
+    if status in NON_RETRYABLE_STATUS_CODES:
         return False
     if isinstance(exc, (requests.Timeout, requests.ConnectionError)):
-        time.sleep(attempt + 1)
         return True
-    response = getattr(exc, "response", None)
-    if isinstance(exc, requests.HTTPError) and response is not None and response.status_code in (429, 500, 502, 503, 504):
-        time.sleep(attempt + 1)
+    if isinstance(exc, requests.HTTPError) and status in RETRYABLE_STATUS_CODES:
         return True
     return False
+
+
+def _retry_delay_seconds(
+    attempt: int,
+    exc: Exception,
+    *,
+    rng: random.Random | None = None,
+) -> float:
+    rng = rng or random
+    status = _http_status(exc)
+    response = getattr(exc, "response", None)
+    retry_after = None
+    if status in (429, 503) and response is not None:
+        retry_after = parse_retry_after(response.headers.get("Retry-After"))
+    if retry_after is not None:
+        base = retry_after
+    else:
+        base = float(attempt + 1)
+    return base + rng.uniform(0.0, 0.25)
+
+
+def sleep_within_budget(delay: float, budget_deadline: float | None) -> None:
+    """Ждёт delay секунд либо фиксирует отложенную проверку при нехватке бюджета."""
+    if delay < 0:
+        delay = 0.0
+    if budget_deadline is not None:
+        remaining = budget_deadline - time.monotonic()
+        if delay > remaining:
+            raise SourceDeferredError(
+                f"Ожидание {delay:.1f} с превышает оставшийся бюджет {max(0.0, remaining):.1f} с."
+            )
+    time.sleep(delay)
+
+
+def _retry_source_error(
+    exc: Exception,
+    attempt: int,
+    *,
+    budget_deadline: float | None = None,
+    rng: random.Random | None = None,
+) -> bool:
+    """Повторяем только временные сетевые/серверные сбои, максимум три запроса."""
+    if attempt >= MAX_SOURCE_ATTEMPTS - 1 or not _is_retryable_source_error(exc):
+        return False
+    delay = _retry_delay_seconds(attempt, exc, rng=rng)
+    sleep_within_budget(delay, budget_deadline)
+    return True
+
+
+def assert_https_host(url: str, allowed_hosts: set[str], *, label: str) -> str:
+    parsed = urlparse(url)
+    host = (parsed.hostname or "").casefold()
+    if parsed.scheme != "https" or host not in {item.casefold() for item in allowed_hosts}:
+        raise GuidelineValidationError(f"{label}: недопустимый HTTPS-хост.")
+    return host
+
+
+def follow_official_redirects(
+    start_url: str,
+    *,
+    source_key: str,
+    request_get,
+    timeout: int | tuple[int, int],
+    headers: dict | None = None,
+    max_redirects: int = MAX_OFFICIAL_REDIRECTS,
+):
+    """Читает документ, проверяя каждый переход по белому списку доменов."""
+    allowed = OFFICIAL_SOURCES[source_key]["domains"]
+    url = start_url
+    assert_https_host(url, allowed, label=source_key.upper())
+    for _ in range(max_redirects + 1):
+        response = request_get(
+            url,
+            headers=headers or {},
+            timeout=timeout,
+            allow_redirects=False,
+            verify=True,
+        )
+        if 300 <= response.status_code < 400:
+            location = response.headers.get("Location")
+            if not location:
+                raise GuidelineValidationError(f"{source_key.upper()}: редирект без Location.")
+            next_url = urljoin(url, location)
+            assert_https_host(next_url, allowed, label=source_key.upper())
+            url = next_url
+            continue
+        response.raise_for_status()
+        final_host = urlparse(getattr(response, "url", url) or url).hostname
+        if (final_host or "").casefold() not in {item.casefold() for item in allowed}:
+            raise GuidelineValidationError(f"{source_key.upper()}: перенаправление на неофициальный домен.")
+        return response
+    raise GuidelineValidationError(f"{source_key.upper()}: слишком много перенаправлений.")
 
 
 def utcnow() -> datetime:
@@ -412,11 +579,13 @@ def classify_guideline_specialties(item: dict) -> tuple[str, ...]:
 
 def fetch_minzdrav_page(
     *, current_page: int = 1, timeout: int | tuple[int, int] = 35, page_size: int = 25,
-    request_post=requests.post,
+    request_post=requests.post, budget_deadline: float | None = None,
+    rng: random.Random | None = None, attempt_log: list | None = None,
 ) -> dict:
     """Получает одну небольшую страницу, чтобы медленный источник не блокировал сайт."""
     if not 1 <= current_page or not 1 <= page_size <= 100:
         raise ValueError("Минздрав: некорректная страница или размер страницы.")
+    assert_https_host(MINZDRAV_API_URL, {MINZDRAV_API_HOST}, label="Минздрав")
     payload = {
             "filters": [
                 {
@@ -435,7 +604,8 @@ def fetch_minzdrav_page(
             "columns": [],
         }
     last_error = None
-    for attempt in range(3):
+    for attempt in range(MAX_SOURCE_ATTEMPTS):
+        started = time.monotonic()
         try:
             response = request_post(
                 MINZDRAV_API_URL,
@@ -443,11 +613,24 @@ def fetch_minzdrav_page(
                 headers={"Accept": "application/json", "User-Agent": "DIS-ClinicalGuidelines/1.0"},
                 timeout=timeout,
                 allow_redirects=False,
+                verify=True,
             )
-            response.raise_for_status()
             if 300 <= response.status_code < 400:
                 raise GuidelineValidationError("Минздрав: неожидаемое перенаправление API.")
-            data = response.json()
+            response.raise_for_status()
+            content_type = str(response.headers.get("Content-Type") or "").casefold()
+            if "html" in content_type and "json" not in content_type:
+                raise RuntimeError("Минздрав вернул HTML вместо JSON.")
+            final_host = urlparse(getattr(response, "url", MINZDRAV_API_URL) or MINZDRAV_API_URL).hostname
+            if (final_host or "").casefold() != MINZDRAV_API_HOST:
+                raise GuidelineValidationError("Минздрав: ответ получен не с разрешённого хоста.")
+            try:
+                data = response.json()
+            except ValueError as exc:
+                preview = (response.text or "")[:32].lstrip().casefold()
+                if preview.startswith("<!doctype") or preview.startswith("<html"):
+                    raise RuntimeError("Минздрав вернул HTML вместо JSON.") from exc
+                raise RuntimeError("Минздрав вернул некорректный JSON.") from exc
             if not isinstance(data, dict) or not isinstance(data.get("Data"), list):
                 raise RuntimeError("Минздрав вернул ответ без списка Data.")
             if any(not isinstance(row, dict) for row in data["Data"]):
@@ -457,10 +640,31 @@ def fetch_minzdrav_page(
                 raise RuntimeError("Минздрав вернул некорректное число TotalRecords.")
             if not data["Data"] and (current_page == 1 or (current_page - 1) * page_size < total):
                 raise RuntimeError("Минздрав вернул пустую страницу до конца реестра.")
+            if attempt_log is not None:
+                attempt_log.append({
+                    "attempt": attempt + 1,
+                    "page": current_page,
+                    "phase": "ok",
+                    "elapsed_seconds": round(time.monotonic() - started, 3),
+                    "rows": len(data["Data"]),
+                })
             return data
-        except requests.RequestException as exc:
+        except (requests.RequestException, GuidelineValidationError, SourceDeferredError, RuntimeError, ValueError) as exc:
             last_error = exc
-            if not _retry_source_error(exc, attempt):
+            if attempt_log is not None:
+                attempt_log.append({
+                    "attempt": attempt + 1,
+                    "page": current_page,
+                    "phase": failure_phase(exc),
+                    "elapsed_seconds": round(time.monotonic() - started, 3),
+                    "http_status": _http_status(exc),
+                    "error": type(exc).__name__,
+                })
+            if isinstance(exc, (GuidelineValidationError, SourceDeferredError, RuntimeError, ValueError)) and not isinstance(
+                exc, requests.RequestException
+            ):
+                raise
+            if not _retry_source_error(exc, attempt, budget_deadline=budget_deadline, rng=rng):
                 raise
     raise last_error or RuntimeError("Официальный источник Минздрава недоступен.")
 
@@ -524,29 +728,49 @@ def parse_aao_hnsf_guidelines(html: str) -> list[dict]:
     return items
 
 
-def fetch_aao_hnsf_guidelines(*, timeout: int = 35, request_get=requests.get) -> list[dict]:
+def fetch_aao_hnsf_guidelines(
+    *, timeout: int = 35, request_get=requests.get,
+    budget_deadline: float | None = None, rng: random.Random | None = None,
+    attempt_log: list | None = None,
+) -> list[dict]:
     """Читает официальный каталог AAO-HNSF и возвращает проверенные метаданные."""
     last_error = None
-    for attempt in range(3):
+    for attempt in range(MAX_SOURCE_ATTEMPTS):
+        started = time.monotonic()
         try:
-            response = request_get(
+            response = follow_official_redirects(
                 AAO_HNSF_GUIDELINES_URL,
-                headers={"Accept": "text/html", "User-Agent": "DIS-ClinicalGuidelines/1.0"},
+                source_key="aao_hnsf",
+                request_get=request_get,
                 timeout=timeout,
+                headers={"Accept": "text/html", "User-Agent": "DIS-ClinicalGuidelines/1.0"},
             )
-            response.raise_for_status()
-            final_host = urlparse(getattr(response, "url", AAO_HNSF_GUIDELINES_URL)).hostname
-            if final_host not in OFFICIAL_SOURCES["aao_hnsf"]["domains"]:
-                raise GuidelineValidationError("AAO-HNSF: перенаправление на неофициальный домен.")
             items = parse_aao_hnsf_guidelines(response.text)
             if len(items) != len(AAO_HNSF_WATCHED_GUIDELINES):
                 raise GuidelineValidationError(
                     "AAO-HNSF: каталог изменился, не распознаны отслеживаемые документы и даты."
                 )
+            if attempt_log is not None:
+                attempt_log.append({
+                    "attempt": attempt + 1,
+                    "phase": "ok",
+                    "elapsed_seconds": round(time.monotonic() - started, 3),
+                    "rows": len(items),
+                })
             return items
-        except (requests.RequestException, GuidelineValidationError) as exc:
+        except (requests.RequestException, GuidelineValidationError, SourceDeferredError) as exc:
             last_error = exc
-            if not _retry_source_error(exc, attempt):
+            if attempt_log is not None:
+                attempt_log.append({
+                    "attempt": attempt + 1,
+                    "phase": failure_phase(exc),
+                    "elapsed_seconds": round(time.monotonic() - started, 3),
+                    "http_status": _http_status(exc),
+                    "error": type(exc).__name__,
+                })
+            if isinstance(exc, (GuidelineValidationError, SourceDeferredError)):
+                raise
+            if not _retry_source_error(exc, attempt, budget_deadline=budget_deadline, rng=rng):
                 raise
     raise last_error or RuntimeError("Официальный источник AAO-HNSF недоступен.")
 
