@@ -366,6 +366,11 @@ def ensure_editorial_seed() -> None:
     )
 
     ensure_published_content_package(
+        "semaglutide-tirzepatide-heart-2026-12-07.json",
+        datetime(2026, 12, 7, 8, 57, tzinfo=timezone.utc),
+    )
+
+    ensure_published_content_package(
         "claude-linux-ebpf-2026-12-07.json",
         datetime(2026, 12, 7, 8, 1, tzinfo=timezone.utc),
     )
