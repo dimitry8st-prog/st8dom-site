@@ -27,6 +27,27 @@
   },
   "items": [
     {
+      "title": "Guardrails before agents: How NetApp Instaclustr built a secure MCP front door to its data layer",
+      "url": "https://aaif.io/blog/guardrails-before-agents-netapp-instaclustr-mcp",
+      "published_date": "2026-12-04",
+      "summary": "Learn how NetApp Instaclustr uses agentgateway to provide secure, governed MCP access to Kafka, Cassandra, and OpenSearch with RBAC, rate limiting, and audit logging via Terraform.",
+      "review_status": "pending"
+    },
+    {
+      "title": "When to use A2A for agent integration",
+      "url": "https://aaif.io/blog/when-to-use-a2a-for-agent-integration",
+      "published_date": "2026-12-03",
+      "summary": "Learn when Agent2Agent (A2A) protocol adds real value for agent integration versus internal interfaces or custom APIs. A practical decision framework with examples.",
+      "review_status": "pending"
+    },
+    {
+      "title": "From a direct MCP client to goose",
+      "url": "https://aaif.io/blog/from-a-direct-mcp-client-to-goose",
+      "published_date": "2026-12-02",
+      "summary": "Testing gpu-mcp-server through goose instead of a direct Python MCP client, recording how model proposals become permission decisions and tool results across multiple cases.",
+      "review_status": "pending"
+    },
+    {
       "title": "Thanksgiving dinner needs an AGENTS.md",
       "url": "https://aaif.io/blog/thanksgiving-dinner-needs-an-agents-md",
       "published_date": "2026-11-25",
@@ -181,5 +202,5 @@
       "review_status": "pending"
     }
   ],
-  "last_changed_at": "2026-11-30T13:31:30+00:00"
+  "last_changed_at": "2026-12-07T13:15:40+00:00"
 }
