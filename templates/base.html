@@ -79,7 +79,7 @@
         {% if not medical_context|default(false) %}
         <a href="{{ url_for('products_catalog') }}" {% if page_id == 'products' %}aria-current="page"{% endif %}>Продукты</a>
         {% endif %}
-        <a href="{{ url_for('index') }}#about">Об авторе</a>
+        <a href="{{ url_for('about_author') }}" {% if page_id == 'about' %}aria-current="page"{% endif %}>Об авторе</a>
         {% if not medical_context|default(false) %}
         <a href="{{ url_for('contact') }}" class="nav-cta" {% if page_id == 'contact' %}aria-current="page"{% endif %}>Контакты</a>
         {% endif %}
