@@ -56,6 +56,20 @@ def test_author_has_dedicated_page(client):
     assert b"/about/</loc>" in sitemap.data
 
 
+def test_public_contact_emails(client):
+    addresses = (
+        "stepanovda@bk.ru",
+        "dimitry8st@gmail.com",
+        "dimitry.analytix@gmail.com",
+    )
+    for route in ("/", "/contact/", "/about/"):
+        page = client.get(route)
+        assert page.status_code == 200
+        for address in addresses:
+            assert f'href="mailto:{address}"'.encode() in page.data
+            assert address.encode() in page.data
+
+
 def test_security_headers_are_present(client):
     response = client.get("/")
     assert response.headers["X-Content-Type-Options"] == "nosniff"
