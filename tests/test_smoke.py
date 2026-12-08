@@ -12,9 +12,11 @@ def test_home_ok(client):
     assert "Выбрать направление".encode("utf-8") in response.data
     assert "Медицина, AI и будущее человека".encode("utf-8") in response.data
     assert "Дмитрий Степанов".encode("utf-8") in response.data
+    assert b'id="about"' not in response.data
+    assert b'class="about-block author-profile' not in response.data
     assert b'class="author-details"' not in response.data
-    assert 'href="/about/">Подробнее обо мне</a>'.encode("utf-8") in response.data
     assert b'href="/about/"' in response.data
+    assert 'Об авторе</a>'.encode("utf-8") in response.data
     assert "Начинал профессиональную деятельность в нейрохирургии".encode("utf-8") not in response.data
     assert "от 15 000".encode("utf-8") in response.data
     assert "от 180 000".encode("utf-8") in response.data
@@ -39,6 +41,8 @@ def test_author_has_dedicated_page(client):
     assert "Начинал профессиональную деятельность в нейрохирургии".encode("utf-8") in page.data
     assert "юридическое и экономическое образование".encode("utf-8") in page.data
     assert "29 лет клинического опыта".encode("utf-8") in page.data
+    assert "В настоящее время продолжаю профессиональную деятельность в качестве врача-невролога".encode("utf-8") in page.data
+    assert "Врач · AI-разработчик · промпт-инженер · автор портала".encode("utf-8") in page.data
     assert "Избранные проекты".encode("utf-8") in page.data
     assert b'/static/images/avatar.jpg' in page.data
     assert b'href="/about/" aria-current="page"' in page.data
