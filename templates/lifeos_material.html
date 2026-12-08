@@ -6,7 +6,29 @@
 <h1>{{ item.title }}</h1><p class="content-status">{{ item.evidence }}</p>
 <p><a href="{{ item.source_url }}" target="_blank" rel="noopener noreferrer">Открыть источник</a> · {{ item.published_date }}</p>
 <h2>Короткий отчёт</h2><p style="white-space:pre-wrap">{{ item.summary or 'Отчёт ещё не подготовлен.' }}</p>
+{% if brochure %}
+<style>
+.lifeos-brochure { line-height:1.75; overflow-wrap:anywhere; }
+.lifeos-brochure img { display:block; max-width:100%; width:auto; height:auto; margin:1.25rem auto .5rem; border-radius:8px; background:#fff; }
+.lifeos-brochure table { width:100%; border-collapse:collapse; display:block; overflow-x:auto; margin:1.2rem 0; }
+.lifeos-brochure th,.lifeos-brochure td { border:1px solid #53617b; padding:.6rem; text-align:left; vertical-align:top; }
+.lifeos-brochure h1,.lifeos-brochure h2,.lifeos-brochure h3,.lifeos-brochure h4 { line-height:1.3; margin-top:1.8rem; }
+.lifeos-brochure p,.lifeos-brochure ul,.lifeos-brochure ol { margin:0 0 1rem; }
+.lifeos-brochure pre { overflow-x:auto; }
+.lifeos-brochure-docs { display:flex; flex-wrap:wrap; gap:.9rem; margin:1.2rem 0; }
+</style>
+{% if brochure_available %}
+<div class="lifeos-brochure-docs">
+  <a class="btn" href="{{ url_for('lifeos_brochure_asset', material_id=item.id, name='antidepressant_brochure_v4.pdf') }}" target="_blank" rel="noopener">Полное пособие PDF · 41 страница</a>
+  <a class="btn" href="{{ url_for('lifeos_brochure_asset', material_id=item.id, name='neurobiology_chapter.pdf') }}" target="_blank" rel="noopener">Нейробиология PDF · 23 страницы</a>
+</div>
+{% else %}
+<p role="status">Архив иллюстраций пока не подключён. Текст сохранён; рисунки и PDF временно недоступны.</p>
+{% endif %}
+<h2>Материал</h2><div class="lifeos-brochure">{{ brochure_html }}</div>
+{% else %}
 <h2>Материал</h2><div style="white-space:pre-wrap">{{ item.body or 'Сохранён анонс и ссылка на оригинал. Исследовательские заметки ещё не добавлены.' }}</div>
+{% endif %}
 {% if current_user.is_authenticated %}<p><a href="{{ url_for('lifeos_notion_report', material_id=item.id) }}">Заголовок, короткий отчёт и ссылка для Notion (JSON)</a></p>{% endif %}
 </section></div>
 {% endblock %}
