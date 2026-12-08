@@ -20,6 +20,8 @@ from decimal import Decimal, InvalidOperation
 from email.message import EmailMessage
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
+from io import BytesIO
+from zipfile import BadZipFile
 from zoneinfo import ZoneInfo
 
 import requests
@@ -34,6 +36,7 @@ from flask import (
     jsonify,
     redirect,
     render_template,
+    send_file,
     request,
     session,
     url_for,
@@ -89,6 +92,7 @@ from order_automation import (
 )
 from n8n_orders_api import make_orders_blueprint
 from lifeos_import import ImportValidationError, import_lifeos_package
+from lifeos_brochure import archive_path, is_brochure, read_asset, render_brochure
 from scripts.aaif_weekly_scan import load_snapshot as load_aaif_watch
 from lifeos_workspace import STREAMS, SCIENCE_STREAMS, ALL_STREAMS, save_material, collect_securitylab
 from library_content import (
@@ -523,7 +527,44 @@ def create_app() -> Flask:
     @app.route("/directions/life-os/dis/material/<int:material_id>/")
     def lifeos_material(material_id):
         item = db.get_or_404(LifeOSMaterial, material_id)
-        return render_template("lifeos_material.html", item=item, stream_info=ALL_STREAMS[item.stream], page_id="direction-life-os")
+        brochure = is_brochure(item)
+        path = archive_path(app)
+        available = brochure and path.is_file()
+        body_html = None
+        if brochure:
+            try:
+                body_html = render_brochure(
+                    item.body, lambda name: url_for("lifeos_brochure_asset", material_id=item.id, name=name), path
+                )
+            except (OSError, BadZipFile):
+                available = False
+                body_html = render_brochure(
+                    item.body, lambda name: "", path.with_name("unavailable.zip")
+                )
+        response = app.make_response(render_template(
+            "lifeos_material.html", item=item, stream_info=ALL_STREAMS[item.stream],
+            page_id="direction-life-os", brochure=brochure, brochure_available=available,
+            brochure_html=body_html,
+        ))
+        response.headers["Cache-Control"] = "private, no-store"
+        response.headers["X-Robots-Tag"] = "noindex, nofollow"
+        return response
+
+    @app.get("/directions/life-os/dis/material/<int:material_id>/assets/<path:name>")
+    def lifeos_brochure_asset(material_id, name):
+        # The existing Life-OS before_request requires admin login or HTTP Basic auth.
+        item = db.get_or_404(LifeOSMaterial, material_id)
+        if not is_brochure(item):
+            abort(404)
+        try:
+            data, mime = read_asset(archive_path(app), name)
+        except (KeyError, OSError, ValueError, BadZipFile):
+            abort(404)
+        response = send_file(BytesIO(data), mimetype=mime, download_name=name.rsplit("/", 1)[-1],
+                             as_attachment=False, conditional=False, etag=False, max_age=0)
+        response.headers["Cache-Control"] = "private, no-store"
+        response.headers["X-Robots-Tag"] = "noindex, nofollow"
+        return response
 
     def require_lifeos_ingest_token():
         token = (app.config.get("LIFEOS_INGEST_TOKEN") or "").strip()
