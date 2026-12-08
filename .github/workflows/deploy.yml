@@ -99,6 +99,28 @@ jobs:
                   docker compose up -d --no-deps app
                   exit 1
                 fi
+                # Attach the already imported, checksum-pinned private brochure.
+                # Only this file is mounted, read-only, into a network-disabled
+                # temporary container. Its contents never enter GitHub or logs.
+                if docker compose exec -T app python -m lifeos_brochure status; then
+                  if ! docker compose exec -T app python -m lifeos_brochure verify; then
+                    archive=/srv/st8dom/private/lifeos/antidepressants/v4/LifeOS_antidepressants_v4.zip
+                    app_id=$(docker compose ps -q app)
+                    image=$(docker inspect -f '{{.Image}}' "$app_id")
+                    if ! docker run --rm --network none --read-only \
+                      --mount "type=bind,source=$archive,target=/lifeos-input.zip,readonly" \
+                      --entrypoint cat "$image" /lifeos-input.zip | \
+                      docker compose exec -T app python -m lifeos_brochure install; then
+                      echo "LIFEOS_V4_ATTACHMENT_FAILED: original archive and working portal unchanged"
+                      exit 1
+                    fi
+                    docker compose exec -T app python -m lifeos_brochure verify
+                  fi
+                else
+                  code=$?
+                  if [ "$code" != "3" ]; then exit "$code"; fi
+                  echo "LIFEOS_V4_RECORD_NOT_IMPORTED: attachment skipped"
+                fi
                 # Keep the Life-OS boundary inventory on the VPS only. Portal
                 # articles are excluded from Vitalis; the command prints counts,
                 # never article bodies or database credentials.
