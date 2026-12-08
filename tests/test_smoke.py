@@ -28,7 +28,14 @@ def test_home_ok(client):
 def test_author_has_dedicated_page(client):
     page = client.get("/about/")
     assert page.status_code == 200
-    assert "<h1>Дмитрий Степанов</h1>".encode("utf-8") in page.data
+    assert '<h1 id="author-title">Дмитрий Степанов</h1>'.encode("utf-8") in page.data
+    assert b'class="hero author-hero"' in page.data
+    assert b'class="direction-hero__visual author-hero__visual"' in page.data
+    assert b'class="author-photo"' not in page.data
+    assert page.data.count(b'/static/images/avatar.jpg') == 1
+    assert page.data.index(b'class="author-hero__copy"') < page.data.index(b'class="direction-hero__visual author-hero__visual"')
+    assert b'/static/css/about-author.css' in page.data
+    assert client.get("/static/css/about-author.css").status_code == 200
     assert "Начинал профессиональную деятельность в нейрохирургии".encode("utf-8") in page.data
     assert "юридическое и экономическое образование".encode("utf-8") in page.data
     assert "29 лет клинического опыта".encode("utf-8") in page.data
