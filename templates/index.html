@@ -211,26 +211,6 @@
     </div>
   </section>
 
-  <section class="s" id="about">
-    <div class="s-label reveal"><span>//</span> обо мне</div>
-    <h2 class="reveal">Дмитрий Степанов</h2>
-    <div class="about-block author-profile reveal">
-      <div class="author-photo">
-        <img src="{{ url_for('static', filename='images/avatar.jpg') }}" width="220" height="220" alt="Дмитрий Степанов — автор портала ДИС">
-      </div>
-      <div class="author-copy">
-        <p class="author-role">Врач · AI‑архитектор · автор портала</p>
-        <p>Дмитрий Степанов объединяет медицинский опыт и разработку прикладных AI‑систем. На портале он объясняет сложные темы простым языком, разбирает источники и показывает собственные проекты.</p>
-        <p style="margin-top:12px;color:var(--muted)">Клинический стаж — 29 лет. Основные технологические направления: AI‑ассистенты, Telegram‑боты, RAG, n8n, Python и FastAPI.</p>
-        <div class="about-links">
-          <a class="btn btn-tg btn-sm" href="{{ telegram_url }}" data-track="telegram_click">Telegram-бот готовится</a>
-          <a class="btn btn-ghost btn-sm" href="{{ fl_url }}" target="_blank" rel="noopener">FL.ru</a>
-          <a class="btn btn-ghost btn-sm" href="{{ kwork_url }}" target="_blank" rel="noopener">Kwork</a>
-        </div>
-        <a class="btn btn-primary btn-sm" href="{{ url_for('about_author') }}">Подробнее обо мне</a>
-      </div>
-    </div>
-  </section>
 
   <section class="s" id="formats">
     <div class="s-label reveal"><span>//</span> форматы</div>
