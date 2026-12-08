@@ -5,14 +5,13 @@
 {% block og_title %}Дмитрий Степанов — от нейрохирургии к архитектуре AI{% endblock %}
 {% block og_description %}Медицина, искусственный интеллект и инженерный подход к задачам бизнеса.{% endblock %}
 {% block content %}
-<div class="container">
-  <section class="hero">
-    <p class="eyebrow">// об авторе</p>
-    <h1>Дмитрий Степанов</h1>
-    <p class="hero-sub">От нейрохирургии к архитектуре искусственного интеллекта</p>
-    <div class="about-block author-profile">
-      <div class="author-photo"><img src="{{ url_for('static', filename='images/avatar.jpg') }}" width="220" height="220" alt="Дмитрий Степанов"></div>
-      <div class="author-copy">
+<div class="container author-page">
+  <section class="hero author-hero" aria-labelledby="author-title">
+    <div class="author-hero__copy">
+      <p class="eyebrow">// об авторе</p>
+      <h1 id="author-title">Дмитрий Степанов</h1>
+      <p class="hero-sub">От нейрохирургии к архитектуре искусственного интеллекта</p>
+      <div class="about-block author-hero__intro">
         <p class="author-role">Врач · AI-разработчик · промпт-инженер · автор портала</p>
         <p>Мой профессиональный путь начался в медицине — области, где цена ошибки особенно высока. Сегодня я применяю эти принципы при разработке систем искусственного интеллекта. Для меня AI — инструмент, который помогает человеку работать с информацией, управлять бизнесом и принимать решения.</p>
         <div class="about-links">
@@ -22,6 +21,9 @@
         </div>
       </div>
     </div>
+    <figure class="direction-hero__visual author-hero__visual">
+      <img src="{{ url_for('static', filename='images/avatar.jpg') }}" width="520" height="520" loading="eager" fetchpriority="high" alt="Дмитрий Степанов — автор портала ДИС">
+    </figure>
   </section>
   <article class="s author-article">
     <h2>От медицины к технологиям</h2>
