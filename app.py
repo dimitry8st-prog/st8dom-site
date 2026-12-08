@@ -414,6 +414,12 @@ def create_app() -> Flask:
             "fl_url": "https://www.fl.ru/users/dimitry8st/",
             "kwork_url": "https://kwork.ru/user/stepanov_craft",
             "email_address": app.config["INQUIRY_EMAIL"],
+            "public_contact_emails": tuple(dict.fromkeys((
+                "stepanovda@bk.ru",
+                "dimitry8st@gmail.com",
+                "dimitry.analytix@gmail.com",
+                app.config["INQUIRY_EMAIL"],
+            ))),
             "static_exists": static_exists,
             "chat_enabled": bool(app.config.get("CHAT_ENABLED")),
             "library_downloads_enabled": bool(
