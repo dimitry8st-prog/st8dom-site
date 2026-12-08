@@ -169,7 +169,7 @@ def main():
             if client.get(route).status_code != 401:
                 raise RuntimeError("Private page access control failed")
             page = client.get(route, auth=auth)
-            if page.status_code != 200 or page.data.count(b"<img") < 35:
+            if page.status_code != 200 or page.data.count(b'src="' + route.encode() + b'assets/illustrations/') != 35:
                 raise RuntimeError("Brochure page does not render all images")
             for name in sorted(image_names(item.body) | PDFS):
                 url = route + "assets/" + name
