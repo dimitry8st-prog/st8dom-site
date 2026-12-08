@@ -41,8 +41,10 @@ def test_author_has_dedicated_page(client):
     assert "Начинал профессиональную деятельность в нейрохирургии".encode("utf-8") in page.data
     assert "юридическое и экономическое образование".encode("utf-8") in page.data
     assert "29 лет клинического опыта".encode("utf-8") in page.data
+    assert "Действующая аккредитация по специальности «Неврология»".encode("utf-8") in page.data
+    assert "21 июля 2030 года".encode("utf-8") in page.data
     assert "В настоящее время продолжаю профессиональную деятельность в качестве врача-невролога".encode("utf-8") in page.data
-    assert "Врач · AI-разработчик · промпт-инженер · автор портала".encode("utf-8") in page.data
+    assert "Врач-невролог · AI-разработчик · промпт-инженер · автор портала".encode("utf-8") in page.data
     assert "Избранные проекты".encode("utf-8") in page.data
     assert b'/static/images/avatar.jpg' in page.data
     assert b'href="/about/" aria-current="page"' in page.data
