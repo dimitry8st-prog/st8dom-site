@@ -437,6 +437,10 @@ def create_app() -> Flask:
             page_id="home",
         )
 
+    @app.get("/about/")
+    def about_author():
+        return render_template("about_author.html", page_id="about")
+
     @app.route("/cases/")
     def cases_list():
         return render_template(
@@ -1781,6 +1785,7 @@ def create_app() -> Flask:
             origin + url_for("library_catalog"),
             origin + url_for("editorial_workshop"),
             origin + url_for("contact"),
+            origin + url_for("about_author"),
             origin + url_for("offer"),
             origin + url_for("payment_and_refunds"),
             origin + url_for("privacy"),
