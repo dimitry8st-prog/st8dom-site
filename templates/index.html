@@ -355,10 +355,12 @@
         <div class="contact-icon" aria-hidden="true">🛒</div>
         <div><div class="contact-label">Kwork</div><div class="contact-value">Заказать услугу</div></div>
       </a>
-      <a class="contact-item reveal" href="mailto:{{ email_address }}">
+      {% for address in public_contact_emails %}
+      <a class="contact-item reveal" href="mailto:{{ address }}">
         <div class="contact-icon" aria-hidden="true">✉️</div>
-        <div><div class="contact-label">Почта</div><div class="contact-value">Написать</div></div>
+        <div style="min-width:0"><div class="contact-label">Почта</div><div class="contact-value" style="overflow-wrap:anywhere">{{ address }}</div></div>
       </a>
+      {% endfor %}
     </div>
   </section>
 </div>
