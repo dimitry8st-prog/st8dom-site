@@ -69,8 +69,14 @@
     <div class="about-links">
       <a class="btn btn-primary" href="{{ url_for('contact') }}">Обсудить сотрудничество</a>
       <a class="btn btn-ghost" href="https://t.me/stepanovda_craft" rel="noopener">Telegram</a>
-      <a class="btn btn-ghost" href="mailto:stepanovda@bk.ru">Email</a>
+
     </div>
+    <p><strong>Электронная почта</strong></p>
+    <ul style="overflow-wrap:anywhere">
+      {% for address in public_contact_emails %}
+      <li><a href="mailto:{{ address }}">{{ address }}</a></li>
+      {% endfor %}
+    </ul>
   </article>
 </div>
 {% endblock %}
