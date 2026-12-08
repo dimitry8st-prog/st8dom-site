@@ -12,11 +12,10 @@ def test_home_ok(client):
     assert "Выбрать направление".encode("utf-8") in response.data
     assert "Медицина, AI и будущее человека".encode("utf-8") in response.data
     assert "Дмитрий Степанов".encode("utf-8") in response.data
-    assert b'class="author-details"' in response.data
-    assert ">Подробнее<".encode("utf-8") in response.data
-    assert "Сначала работал нейрохирургом".encode("utf-8") in response.data
-    assert "юридическое и экономическое образование".encode("utf-8") in response.data
-    assert "По мере развития портала этот раздел".encode("utf-8") not in response.data
+    assert b'class="author-details"' not in response.data
+    assert 'href="/about/">Подробнее обо мне</a>'.encode("utf-8") in response.data
+    assert b'href="/about/"' in response.data
+    assert "Начинал профессиональную деятельность в нейрохирургии".encode("utf-8") not in response.data
     assert "от 15 000".encode("utf-8") in response.data
     assert "от 180 000".encode("utf-8") in response.data
     assert b"dis-mascot-orange.jpg" in response.data
@@ -24,6 +23,24 @@ def test_home_ok(client):
     assert b"/telegram/" in response.data
     assert "Telegram-бот готовится".encode("utf-8") in response.data
     assert b'id="chat-launcher"' in response.data
+
+
+def test_author_has_dedicated_page(client):
+    page = client.get("/about/")
+    assert page.status_code == 200
+    assert "<h1>Дмитрий Степанов</h1>".encode("utf-8") in page.data
+    assert "Начинал профессиональную деятельность в нейрохирургии".encode("utf-8") in page.data
+    assert "юридическое и экономическое образование".encode("utf-8") in page.data
+    assert "29 лет клинического опыта".encode("utf-8") in page.data
+    assert "Избранные проекты".encode("utf-8") in page.data
+    assert b'/static/images/avatar.jpg' in page.data
+    assert b'href="/about/" aria-current="page"' in page.data
+    assert "12 месяцев".encode("utf-8") not in page.data
+    assert "бесплатного исправления ошибок".encode("utf-8") not in page.data
+    assert client.get("/static/images/avatar.jpg").status_code == 200
+    sitemap = client.get("/sitemap.xml")
+    assert sitemap.status_code == 200
+    assert b"/about/</loc>" in sitemap.data
 
 
 def test_security_headers_are_present(client):
