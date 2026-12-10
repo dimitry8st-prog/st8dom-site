@@ -92,7 +92,7 @@ jobs:
               if [ "$st" = "healthy" ]; then
                 # Deployment is not complete until the newest approved article
                 # is present in the persistent DB and its public route serves 200.
-                if ! docker compose exec -T app python -c 'from app import app; from models import Article; slugs=["anthropic-ipo-pervye-torgi-pochemu-chetverg-2026","anthropic-prizrak-yuzhnyh-morey-1720-ai-2026","claude-protiv-kvantovogo-shchita-2026","anthropic-openai-postkvantovaya-kriptografiya-2026","claude-linux-ebpf-logicheskie-oshibki-2026","semaglutid-tirzepatid-remodelirovanie-miokarda","antidepressanty-ustoychivaya-remissiya-profilaktika-retsidivov","ai-uskorenie-issledovaniy-openai-anthropic-2026"]; ctx=app.app_context(); ctx.push(); checks=[(s,Article.query.filter_by(slug=s).first(),app.test_client().get("/materials/"+s+"/").status_code) for s in slugs]; print("ARTICLE_PUBLICATION_CHECK:",[(s,bool(a and a.is_public),code) for s,a,code in checks]); raise SystemExit(0 if all(a and a.is_public and code==200 for s,a,code in checks) else 1)'; then
+                if ! docker compose exec -T app python -c 'from app import app; from models import Article; slugs=["anthropic-ipo-pervye-torgi-pochemu-chetverg-2026","anthropic-prizrak-yuzhnyh-morey-1720-ai-2026","claude-protiv-kvantovogo-shchita-2026","anthropic-openai-postkvantovaya-kriptografiya-2026","claude-linux-ebpf-logicheskie-oshibki-2026","semaglutid-tirzepatid-remodelirovanie-miokarda","antidepressanty-ustoychivaya-remissiya-profilaktika-retsidivov","ai-uskorenie-issledovaniy-openai-anthropic-2026","jepa-lecun-platonovskie-predstavleniya-2026"]; ctx=app.app_context(); ctx.push(); checks=[(s,Article.query.filter_by(slug=s).first(),app.test_client().get("/materials/"+s+"/").status_code) for s in slugs]; print("ARTICLE_PUBLICATION_CHECK:",[(s,bool(a and a.is_public),code) for s,a,code in checks]); raise SystemExit(0 if all(a and a.is_public and code==200 for s,a,code in checks) else 1)'; then
                   echo "Новая публикация отсутствует в БД или маршрут возвращает не 200 — откат на $PREV"
                   docker compose logs --tail=60 app
                   set_tag "$PREV"
@@ -158,7 +158,7 @@ jobs:
         shell: bash
         run: |
           set -e
-          for slug in anthropic-ipo-pervye-torgi-pochemu-chetverg-2026 anthropic-prizrak-yuzhnyh-morey-1720-ai-2026 claude-protiv-kvantovogo-shchita-2026 anthropic-openai-postkvantovaya-kriptografiya-2026 claude-linux-ebpf-logicheskie-oshibki-2026 semaglutid-tirzepatid-remodelirovanie-miokarda antidepressanty-ustoychivaya-remissiya-profilaktika-retsidivov ai-uskorenie-issledovaniy-openai-anthropic-2026; do
+          for slug in anthropic-ipo-pervye-torgi-pochemu-chetverg-2026 anthropic-prizrak-yuzhnyh-morey-1720-ai-2026 claude-protiv-kvantovogo-shchita-2026 anthropic-openai-postkvantovaya-kriptografiya-2026 claude-linux-ebpf-logicheskie-oshibki-2026 semaglutid-tirzepatid-remodelirovanie-miokarda antidepressanty-ustoychivaya-remissiya-profilaktika-retsidivov ai-uskorenie-issledovaniy-openai-anthropic-2026 jepa-lecun-platonovskie-predstavleniya-2026; do
             url="https://st8dom.ru/materials/${slug}/"
             ok=0
             for attempt in 1 2 3 4 5 6; do
