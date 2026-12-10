@@ -366,6 +366,11 @@ def ensure_editorial_seed() -> None:
     )
 
     ensure_published_content_package(
+        "jepa-2026-12-10.json",
+        datetime(2026, 12, 10, 19, 1, tzinfo=timezone.utc),
+    )
+
+    ensure_published_content_package(
         "ai-research-acceleration-2026-12-09.json",
         datetime(2026, 12, 9, 16, 57, tzinfo=timezone.utc),
     )
