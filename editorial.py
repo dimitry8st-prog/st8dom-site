@@ -807,6 +807,11 @@ def ensure_editorial_seed() -> None:
         datetime(2026, 12, 3, 18, 0, tzinfo=timezone.utc),
     )
 
+    ensure_published_content_package(
+        "migraine-diagnosis-treatment-2026-december.json",
+        datetime(2026, 12, 10, 13, 36, 35, tzinfo=timezone.utc),
+    )
+
     db.session.commit()
 
 
