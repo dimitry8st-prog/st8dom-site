@@ -8,9 +8,10 @@
 {% block og_description %}{{ article.summary }}{% endblock %}
 
 {% block content %}
+{% set sert_story = article.slug == 'antidepressanty-pod-mikroskopom' %}
 <div class="container">
   {% if preview %}<div class="preview-banner" role="status">Предпросмотр: материал не виден посетителям, пока не опубликован.</div>{% endif %}
-  <article class="publication">
+  <article class="publication"{% if sert_story %} style="overflow-wrap:anywhere"{% endif %}>
     <header class="publication__header">
       <p class="eyebrow">{{ article.rubric.name }} · {{ content_type_labels.get(article.content_type, article.content_type) }}</p>
       <h1>{{ article.title }}</h1>
@@ -18,7 +19,7 @@
       <div class="publication__facts">
         <span>Автор: {{ article.author }}</span>
         {% if article.published_at %}<span>Опубликовано: {{ article.published_at.strftime('%d.%m.%Y') }}</span>{% endif %}
-        {% if article.reviewed_at %}<span class="verified-mark">✓ Проверено {{ article.reviewed_at.strftime('%d.%m.%Y') }}</span>{% endif %}
+        {% if article.reviewed_at %}<span class="verified-mark">{% if sert_story %}Источники сверены{% else %}✓ Проверено{% endif %} {{ article.reviewed_at.strftime('%d.%m.%Y') }}</span>{% endif %}
       </div>
       <div class="project-stack">
         {% for tag in article.tags %}<a class="tag" href="{{ url_for('materials_catalog', tag=tag.slug) }}">{{ tag.name }}</a>{% endfor %}
@@ -178,6 +179,16 @@
           <h2>{{ block.text }}</h2>
           <figure style="margin:1.5rem 0;text-align:center"><svg id="jepa-lab" viewBox="0 0 640 440" width="640" style="width:100%;height:auto;max-width:640px" role="img" aria-labelledby="jepa-lab-title" xmlns="http://www.w3.org/2000/svg"><title id="jepa-lab-title">Рис. 7. Предлагаемая архитектура DIS-JEPA-LAB. Не реализована.</title><rect width="640" height="440" rx="14" fill="#172641"/><g font-family="system-ui,sans-serif" fill="#eaf1ff"><defs><marker id="jepa-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#e8aa53"/></marker></defs><rect x="55" y="10" width="530" height="60" rx="10" fill="#253b60" stroke="#8ebdff"/><text x="320" y="35" font-size="17" font-weight="600" text-anchor="middle">Текст · изображения · сигналы</text><text x="320" y="55" font-size="12" text-anchor="middle">Открытые и обезличенные данные</text><path d="M320 70 L320 94" stroke="#e8aa53" stroke-width="2" fill="none" marker-end="url(#jepa-arrow)"/><rect x="55" y="96" width="530" height="60" rx="10" fill="#253b60" stroke="#8ebdff"/><text x="320" y="121" font-size="17" font-weight="600" text-anchor="middle">Специализированные энкодеры</text><text x="320" y="141" font-size="12" text-anchor="middle">Согласование признаков</text><path d="M320 156 L320 180" stroke="#e8aa53" stroke-width="2" fill="none" marker-end="url(#jepa-arrow)"/><rect x="55" y="182" width="530" height="60" rx="10" fill="#253b60" stroke="#8ebdff"/><text x="320" y="207" font-size="17" font-weight="600" text-anchor="middle">JEPA Research Core</text><text x="320" y="227" font-size="12" text-anchor="middle">Эксперименты и сравнение базовых методов</text><path d="M320 242 L320 266" stroke="#e8aa53" stroke-width="2" fill="none" marker-end="url(#jepa-arrow)"/><rect x="55" y="268" width="530" height="60" rx="10" fill="#253b60" stroke="#8ebdff"/><text x="320" y="293" font-size="17" font-weight="600" text-anchor="middle">Evaluation &amp; Verification</text><text x="320" y="313" font-size="12" text-anchor="middle">Метрики, инварианты, воспроизводимость</text><path d="M320 328 L320 352" stroke="#e8aa53" stroke-width="2" fill="none" marker-end="url(#jepa-arrow)"/><rect x="55" y="354" width="530" height="60" rx="10" fill="#253b60" stroke="#6abca7"/><text x="320" y="379" font-size="17" font-weight="600" text-anchor="middle">Экспериментальные адаптеры</text><text x="320" y="399" font-size="12" text-anchor="middle">Vitalis · DIS-CORE · AEGIS · KnightCat · Life-OS</text></g></svg><figcaption>Рис. 7. Предлагаемая архитектура DIS-JEPA-LAB. Не реализована.</figcaption></figure>
           {% set diagram.skip = false %}
+        {% elif sert_story and block.type == 'paragraph' and block.text.startswith('Рисунок 1.') %}
+          <figure style="margin:1.8rem 0">
+            {% set image = url_for('static', filename='images/dis-sert-transport.png') %}
+            <a href="{{ image }}" target="_blank" rel="noopener" aria-label="Открыть схему переноса серотонина в полном размере">
+              <img src="{{ image }}" alt="Серотонин входит в переносчик снаружи, оказывается изолирован, затем выходит в цитоплазму." width="1203" height="462" loading="lazy" style="display:block;max-width:100%;height:auto;border-radius:12px">
+            </a>
+            <figcaption style="font-size:.9rem;line-height:1.5;margin-top:.6rem;color:var(--muted)">{{ block.text }}</figcaption>
+          </figure>
+        {% elif sert_story and block.type == 'paragraph' and block.text.startswith('— ') %}
+          <p style="border-inline-start:3px solid #e6a041;padding-inline-start:1rem;margin-block:.55rem;font-style:italic">{{ block.text }}</p>
         {% elif diagram.skip and block.type != 'heading' %}
         {% elif block.type == 'heading' and block.level == 2 %}
           {% set diagram.skip = false %}
@@ -199,19 +210,27 @@
       {% endfor %}
     </div>
 
+    {% if sert_story %}
+      <aside class="medical-notice">
+        <strong>Для врачей · Life-OS</strong>
+        <p><a href="{{ url_for('lifeos_material', material_id=1492) }}#section-2-3" rel="nofollow">Современная антидепрессивная терапия · раздел 2.3</a></p>
+        <p>Для доступа к пособию требуется вход в Life-OS.</p>
+      </aside>
+    {% endif %}
+
     {% if article.sources %}
     <section class="publication__sources" aria-labelledby="sources-heading">
       <h2 id="sources-heading">Источники</h2>
       <ol>
         {% for source in article.sources %}
-        <li><a href="{{ source.url }}" target="_blank" rel="noopener noreferrer">{{ source.title }}</a></li>
+        <li><a href="{{ source.url }}" target="_blank" rel="noopener noreferrer">{{ source.title }}</a>{% if sert_story and source.url == 'https://doi.org/10.1038/s41467-026-79777-y' %} · <a href="https://www.nature.com/articles/s41467-026-79777-y_reference.pdf" target="_blank" rel="noopener noreferrer">Принятая рукопись (PDF)</a>{% endif %}</li>
         {% endfor %}
       </ol>
     </section>
     {% endif %}
 
-    {% if article.medical_reviewer %}<p class="reviewer-line">Медицинская проверка: {{ article.medical_reviewer }}</p>{% endif %}
-    {% if article.revision_note %}<p class="revision-note">Обновление: {{ article.revision_note }}</p>{% endif %}
+    {% if article.medical_reviewer %}<p class="reviewer-line">{% if sert_story %}Медицинский редактор · {% else %}Медицинская проверка: {% endif %}{{ article.medical_reviewer }}</p>{% endif %}
+    {% if article.revision_note %}<p class="revision-note">{% if not sert_story %}Обновление: {% endif %}{{ article.revision_note }}</p>{% endif %}
   </article>
 
   {% if related %}
