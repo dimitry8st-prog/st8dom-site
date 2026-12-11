@@ -186,6 +186,7 @@ class Article(db.Model):
     @property
     def cover_image(self) -> str | None:
         return {
+            "ot-ai-k-proveryaemomu-intellektu-dis-vif": "images/material-dis-vif-cover.svg",
             "nighteagle-vredonos-pod-vidom-1c-adobe": "images/material-nighteagle.svg",
             "ne-anthropic-vzlomala-openai-claude-hacktron": "images/material-openai-claude-security.svg",
             "pochemu-ai-agentam-nuzhna-pesochnitsa": "images/material-ai-agent-sandbox.svg",

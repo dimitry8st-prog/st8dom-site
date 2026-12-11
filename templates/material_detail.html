@@ -36,7 +36,20 @@
     <div class="publication__body">
       {% set diagram = namespace(skip=false) %}
       {% for block in article.body_blocks %}
-        {% if article.slug == 'claude-protiv-kvantovogo-shchita-2026' and block.type == 'heading' and block.text == 'Концептуальная схема долгосрочного технологического риска' %}
+        {% if article.slug == 'ot-ai-k-proveryaemomu-intellektu-dis-vif' and block.type == 'heading' and block.text in ['Иллюстрация: результаты REMMI', 'Иллюстрация: исследование логических ошибок', 'Целевая архитектура DIS-VIF'] %}
+          <h2>{{ block.text }}</h2>
+          {% set figures = {
+            'Иллюстрация: результаты REMMI': ('images/dis-vif-remmi.svg', 'Рис. 1. QS 32,8 и 49,8 в авторском эксперименте REMMI; препринт, 31 вопрос.'),
+            'Иллюстрация: исследование логических ошибок': ('images/dis-vif-logic-bugs.svg', 'Рис. 2. Результаты Anthropic: 11 и 20 из 21 исторической ошибки.'),
+            'Целевая архитектура DIS-VIF': ('images/dis-vif-architecture.svg', 'Рис. 3. Авторская концептуальная схема ДИС. Целевая архитектура, не описание завершённой реализации.')
+          } %}
+          {% set figure = figures[block.text] %}
+          <figure style="margin:1.5rem 0;text-align:center">
+            <img src="{{ url_for('static', filename=figure[0]) }}" alt="{{ figure[1] }}" loading="lazy" style="width:100%;height:auto;max-width:960px">
+            <figcaption>{{ figure[1] }}</figcaption>
+          </figure>
+          {% set diagram.skip = false %}
+        {% elif article.slug == 'claude-protiv-kvantovogo-shchita-2026' and block.type == 'heading' and block.text == 'Концептуальная схема долгосрочного технологического риска' %}
           <h2>{{ block.text }}</h2>
           <figure style="margin:1.5rem 0;text-align:center">
             <svg viewBox="0 0 640 460" width="640" style="width:100%;height:auto;max-width:640px" role="img" aria-labelledby="risk-title risk-desc" xmlns="http://www.w3.org/2000/svg">

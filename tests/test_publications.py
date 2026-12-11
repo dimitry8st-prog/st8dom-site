@@ -236,3 +236,20 @@ def test_article_body_is_escaped(client):
     assert b"<script>alert" not in page.data
     assert b"&lt;script&gt;" in page.data
     remove_article(slug)
+
+
+
+def test_dis_vif_article_public_and_illustrated(client):
+    slug = "ot-ai-k-proveryaemomu-intellektu-dis-vif"
+    page = client.get(f"/materials/{slug}/")
+    assert page.status_code == 200
+    assert b"DIS-VIF" in page.data
+    assert b"<table>" in page.data
+    for image in ("material-dis-vif-cover.svg", "dis-vif-remmi.svg", "dis-vif-logic-bugs.svg", "dis-vif-architecture.svg"):
+        assert image.encode() in page.data
+        assert client.get(f"/static/images/{image}").status_code == 200
+    assert f"/materials/{slug}/".encode() in client.get("/sitemap.xml").data
+    with app.app_context():
+        article = Article.query.filter_by(slug=slug).one()
+        assert article.is_public
+        assert len(article.sources) == 5
