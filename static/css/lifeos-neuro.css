@@ -1,0 +1,85 @@
+/* Keep the review index and the article readable within the project's 900px container. */
+.lifeos-neuro { overflow-wrap: anywhere; }
+.lifeos-neuro h1 {
+  font-size: clamp(1.45rem, 4vw, 2rem);
+  line-height: 1.2;
+  text-wrap: balance;
+  margin: 1rem 0 .65rem;
+}
+.lifeos-neuro .materials-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+}
+.lifeos-neuro .portal-project-card {
+  min-width: 0;
+  padding: clamp(1rem, 3vw, 1.25rem);
+  gap: .75rem;
+  container-type: inline-size;
+}
+.lifeos-neuro .content-status {
+  color: #60dac9;
+  margin: 0;
+  padding: 0;
+  font-size: .6875rem;
+  line-height: 1.45;
+  letter-spacing: .04em;
+}
+.lifeos-neuro .portal-project-card .content-status { min-height: 2.9em; }
+.lifeos-neuro .portal-project-card h2 {
+  margin: 0;
+  font-size: 1.125rem;
+  font-size: clamp(1rem, 8cqi, 1.35rem);
+  line-height: 1.28;
+  letter-spacing: -.015em;
+  text-wrap: balance;
+}
+.lifeos-neuro .portal-project-card h2 a {
+  display: block;
+  color: #f1f5ff;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.lifeos-neuro .portal-project-card h2 a:is(:hover, :focus-visible) {
+  color: #7ae5de;
+  text-decoration: underline;
+  text-underline-offset: .18em;
+  text-decoration-thickness: 1px;
+}
+.lifeos-neuro .portal-project-card p { color: #afbed4; font-size: .925rem; }
+.lifeos-neuro .portal-project-card .lifeos-date {
+  margin-top: auto;
+  padding-top: .85rem;
+  border-top: 1px solid #2b3a50;
+  font-variant-numeric: tabular-nums;
+  color: #9eafc6;
+  font-size: .8125rem;
+}
+.lifeos-neuro .lifeos-edition {
+  color: #ffb65c;
+  font-size: .875rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.lifeos-neuro .lifeos-edition span { white-space: nowrap; }
+.lifeos-neuro .lifeos-brochure-docs .btn {
+  border: 1px solid #486790;
+  background: #182940;
+  color: #c7edff;
+  min-width: 0;
+  max-width: 100%;
+  text-align: center;
+  padding: .75rem 1rem;
+}
+.lifeos-neuro .lifeos-brochure-docs .btn:is(:hover, :focus-visible) { border-color: #7ae5de; }
+.lifeos-neuro .lifeos-brochure table { max-width: 100%; overflow-wrap: normal; }
+.lifeos-neuro .lifeos-brochure :is(th, td) { min-width: 7rem; }
+.lifeos-neuro .lifeos-brochure :is(h1, h2) { font-size: clamp(1.2rem, 3vw, 1.6rem); }
+.lifeos-neuro :is(input, select, textarea) { min-width: 0; max-width: 100%; }
+@media (max-width: 36rem) {
+  .lifeos-neuro .portal-project-card .content-status { min-height: 0; }
+  .lifeos-neuro .lifeos-brochure-docs .btn { width: 100%; }
+}
+
+.lifeos-neuro .lifeos-s4-link { color: #9ccaff; text-underline-offset: .2em; overflow-wrap: anywhere; }
+.lifeos-neuro #section-2-3 { scroll-margin-top: 7rem; }
+.lifeos-neuro .lifeos-brochure blockquote { margin: 1.2rem 0; padding: .25rem 1rem; border-inline-start: 3px solid var(--green); background: #112338; }
