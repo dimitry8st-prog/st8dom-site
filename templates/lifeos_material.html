@@ -1,11 +1,17 @@
 {% extends "base.html" %}
 {% block title %}{{ item.title }} — Life-OS{% endblock %}
 {% block content %}
-<div class="container"><section class="s">
+{% set neuro = item.stream == 'science-neuro' %}
+{% set updated = brochure and is_v41(item) %}
+{% if neuro %}<link rel="stylesheet" href="{{ url_for('static', filename='css/lifeos-neuro.css', v='4.1') }}">{% endif %}
+<div class="container"><section class="s{% if neuro %} lifeos-neuro{% endif %}">
 <a href="{{ url_for('lifeos_workspace', stream=item.stream) }}">← {{ stream_info.title }}</a>
-<h1>{{ item.title }}</h1><p class="content-status">{{ item.evidence }}</p>
-<p><a href="{{ item.source_url }}" target="_blank" rel="noopener noreferrer">Открыть источник</a> · {{ item.published_date }}</p>
-<h2>Короткий отчёт</h2><p style="white-space:pre-wrap">{{ item.summary or 'Отчёт ещё не подготовлен.' }}</p>
+<h1>{{ item.title.split(' — ', 1)[0] if brochure else item.title }}</h1>
+{% if brochure %}<p class="lifeos-edition">Пособие для врачей · {{ 'Версия 4.1 от 12.12.2026' if updated else 'Версия 4.0 от 07.12.2026' }}</p>{% endif %}
+<p class="content-status">{{ item.evidence }}</p>
+{% if brochure %}<p><a href="{{ item.source_url.split('?', 1)[0] }}" target="_blank" rel="noopener noreferrer">Сопроводительная статья на портале</a></p>
+{% else %}<p><a href="{{ item.source_url }}" target="_blank" rel="noopener noreferrer">Открыть источник</a> · {{ item.published_date }}</p>{% endif %}
+<h2>Короткий отчёт</h2><p style="white-space:pre-wrap">{{ 'Нейробиология депрессии, выбор терапии, оценка ответа на лечение и профилактика рецидивов.' if brochure and not updated else item.summary or 'Отчёт ещё не подготовлен.' }}</p>
 {% if brochure %}
 <style>
 .lifeos-brochure { line-height:1.75; overflow-wrap:anywhere; }
@@ -19,12 +25,13 @@
 </style>
 {% if brochure_available %}
 <div class="lifeos-brochure-docs">
-  <a class="btn" href="{{ url_for('lifeos_brochure_asset', material_id=item.id, name='antidepressant_brochure_v4.pdf') }}" target="_blank" rel="noopener">Полное пособие PDF · 41 страница</a>
-  <a class="btn" href="{{ url_for('lifeos_brochure_asset', material_id=item.id, name='neurobiology_chapter.pdf') }}" target="_blank" rel="noopener">Нейробиология PDF · 23 страницы</a>
+  <a class="btn" href="{{ url_for('lifeos_brochure_asset', material_id=item.id, name='antidepressant_brochure_v4.pdf') }}" target="_blank" rel="noopener">Полное пособие PDF · {{ '45 страниц' if updated else '41 страница' }}</a>
+  <a class="btn" href="{{ url_for('lifeos_brochure_asset', material_id=item.id, name='neurobiology_chapter.pdf') }}" target="_blank" rel="noopener">Нейробиология PDF · {{ '27 страниц' if updated else '23 страницы' }}</a>
 </div>
 {% else %}
 <p role="status">Архив иллюстраций пока не подключён. Текст сохранён; рисунки и PDF временно недоступны.</p>
 {% endif %}
+{% if updated %}<p><a class="lifeos-s4-link" href="#section-2-3">Перейти к разделу 2.3 · Как действуют антидепрессанты ↓</a></p>{% endif %}
 <h2>Материал</h2><div class="lifeos-brochure">{{ brochure_html }}</div>
 {% else %}
 <h2>Материал</h2><div style="white-space:pre-wrap">{{ item.body or 'Сохранён анонс и ссылка на оригинал. Исследовательские заметки ещё не добавлены.' }}</div>

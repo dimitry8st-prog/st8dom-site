@@ -1,8 +1,10 @@
 {% extends "base.html" %}
 {% block title %}{{ stream_info.title }} — Life-OS{% endblock %}
 {% block content %}
+{% set neuro = stream == 'science-neuro' %}
+{% if neuro %}<link rel="stylesheet" href="{{ url_for('static', filename='css/lifeos-neuro.css', v='4.1') }}">{% endif %}
 <div class="container">
-<section class="s">
+<section class="s{% if neuro %} lifeos-neuro{% endif %}">
 <a href="{{ url_for('direction_detail', slug='life-os') }}#dis-workspace">← ДИС — рабочая система</a>
 <h1>{{ stream_info.title }}</h1><p class="lead">{{ stream_info.description }}</p>
 {% if stream == 'time' %}
@@ -28,7 +30,17 @@
 {% endif %}
 <div class="materials-grid" style="margin-top:24px">
 {% for item in materials %}
-<article class="portal-project-card"><span class="content-status">{{ item.evidence }}</span><h2><a href="{{ url_for('lifeos_material', material_id=item.id) }}">{{ item.title }}</a></h2><p>{{ item.summary }}</p><p>{{ item.published_date }}</p></article>
+{% set guide = neuro and is_brochure(item) %}
+{% set updated = guide and is_v41(item) %}
+<article class="portal-project-card">
+  <span class="content-status">{{ item.evidence }}</span>
+  <h2><a href="{{ url_for('lifeos_material', material_id=item.id) }}">{{ item.title.split(' — ', 1)[0] if guide else item.title }}</a></h2>
+  {% if guide %}
+  <div class="lifeos-edition">Пособие для врачей · {{ '4.1' if updated else '4.0' }}<br><span>PDF · {{ '45 страниц' if updated else '41 страница' }}</span></div>
+  {% endif %}
+  <p>{{ 'Нейробиология депрессии, выбор терапии, оценка ответа на лечение и профилактика рецидивов.' if guide and not updated else item.summary }}</p>
+  <p class="lifeos-date">{% if guide %}Добавлено {{ item.published_date.split('-')|reverse|join('.') if item.published_date else '07.12.2026' }}{% if updated %}<br>Обновлено 12.12.2026{% endif %}{% else %}{{ item.published_date }}{% endif %}</p>
+</article>
 {% else %}<p>{{ 'Совпадений не найдено.' if query else 'Материалов пока нет. Добавьте первый источник или выполните сбор RSS.' }}</p>{% endfor %}
 </div>
 {% if current_user.is_authenticated %}

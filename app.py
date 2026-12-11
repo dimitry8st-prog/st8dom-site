@@ -92,7 +92,7 @@ from order_automation import (
 )
 from n8n_orders_api import make_orders_blueprint
 from lifeos_import import ImportValidationError, import_lifeos_package
-from lifeos_brochure import archive_path, is_brochure, read_asset, render_brochure
+from lifeos_brochure import archive_path, edition_path, is_brochure, is_v41, read_asset, render_brochure
 from scripts.aaif_weekly_scan import load_snapshot as load_aaif_watch
 from lifeos_workspace import STREAMS, SCIENCE_STREAMS, ALL_STREAMS, save_material, collect_securitylab
 from library_content import (
@@ -522,13 +522,20 @@ def create_app() -> Flask:
         if query:
             pattern = "%" + query.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
             materials = materials.filter(or_(LifeOSMaterial.title.ilike(pattern, escape="\\"), LifeOSMaterial.body.ilike(pattern, escape="\\"), LifeOSMaterial.summary.ilike(pattern, escape="\\")))
-        return render_template("lifeos_workspace.html", stream=stream, stream_info=ALL_STREAMS[stream], materials=materials.order_by(LifeOSMaterial.created_at.desc()).limit(100).all(), query=query, page_id="direction-life-os")
+        response = app.make_response(render_template(
+            "lifeos_workspace.html", stream=stream, stream_info=ALL_STREAMS[stream],
+            materials=materials.order_by(LifeOSMaterial.created_at.desc()).limit(100).all(),
+            query=query, page_id="direction-life-os", is_brochure=is_brochure, is_v41=is_v41,
+        ))
+        response.headers["Cache-Control"] = "private, no-store"
+        response.headers["X-Robots-Tag"] = "noindex, nofollow"
+        return response
 
     @app.route("/directions/life-os/dis/material/<int:material_id>/")
     def lifeos_material(material_id):
         item = db.get_or_404(LifeOSMaterial, material_id)
         brochure = is_brochure(item)
-        path = archive_path(app)
+        path = edition_path(archive_path(app), item)
         available = brochure and path.is_file()
         body_html = None
         if brochure:
@@ -544,7 +551,7 @@ def create_app() -> Flask:
         response = app.make_response(render_template(
             "lifeos_material.html", item=item, stream_info=ALL_STREAMS[item.stream],
             page_id="direction-life-os", brochure=brochure, brochure_available=available,
-            brochure_html=body_html,
+            brochure_html=body_html, is_v41=is_v41,
         ))
         response.headers["Cache-Control"] = "private, no-store"
         response.headers["X-Robots-Tag"] = "noindex, nofollow"
@@ -557,7 +564,7 @@ def create_app() -> Flask:
         if not is_brochure(item):
             abort(404)
         try:
-            data, mime = read_asset(archive_path(app), name)
+            data, mime = read_asset(edition_path(archive_path(app), item), name)
         except (KeyError, OSError, ValueError, BadZipFile):
             abort(404)
         response = send_file(BytesIO(data), mimetype=mime, download_name=name.rsplit("/", 1)[-1],
