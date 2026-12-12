@@ -20,4 +20,10 @@ def test_neuroglia_article(client):
         assert value in html
     for name in ("dis-myelin-fgf.svg", "dis-microglia-sting.svg"):
         assert client.get("/static/images/" + name).status_code == 200
+    for name in ("dis-neuroglia-cover.webp", "dis-neuroglia-myelin.webp"):
+        assert name in html
+        img = client.get("/static/images/" + name)
+        assert img.status_code == 200 and img.mimetype == "image/webp"
+        assert img.data[:4] == b"RIFF" and img.data[8:12] == b"WEBP"
+    assert "художественная 3D-визуализация" in html
     assert URL.encode() in client.get("/sitemap.xml").data
