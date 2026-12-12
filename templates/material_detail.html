@@ -197,6 +197,11 @@
           <h3>{{ block.text }}</h3>
         {% elif block.type == 'list' %}
           <ul>{% for item in block['items'] %}<li>{{ item }}</li>{% endfor %}</ul>
+        {% elif article.slug == 'gpt-6-3-astra-kogda-ii-dolzhen-ostanovitsya' and block.type == 'heading' and block.text == 'Иллюстрация: контур интеллектуальной остановки' %}
+          <figure style="margin:1.5rem 0;text-align:center">
+            <img src="{{ url_for('static', filename='images/dis-stop-control.svg') }}" alt="Агент предлагает решение, независимый контур проверяет полномочия; разрешённое действие выполняется, недопустимое блокируется, результаты фиксируются." width="680" height="420" style="max-width:100%;height:auto" loading="lazy">
+            <figcaption>Концептуальная схема DIS-VIF. Эффективность архитектуры ещё предстоит проверить.</figcaption>
+          </figure>
         {% elif block.type == 'table' %}
           <div class="publication-table-wrap" tabindex="0" role="region" aria-label="Таблица в материале">
             <table>
