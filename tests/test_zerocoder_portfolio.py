@@ -44,7 +44,7 @@ def test_public_case_pages_hide_source_links(client):
         assert "github.com" not in html
         assert "Связанные репозитории" not in html
         assert "репозитор" not in html.lower()
-        assert "Обсудить адаптацию" in html
+        assert "Обсудить проект" in html
         for relative in MEDIA.get(slug, ()):
             assert (ROOT / "static" / relative).is_file(), relative
             assert relative.split("/", 1)[1] in html or relative.endswith(".mp3")

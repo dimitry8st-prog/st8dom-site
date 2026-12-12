@@ -174,7 +174,8 @@ def test_cases_and_details(client):
     faq = client.get("/cases/faq-assistant/")
     assert faq.status_code == 200
     assert b"github.com" not in faq.data
-    assert "Обсудить адаптацию".encode("utf-8") in faq.data
+    assert "Обсудить проект".encode("utf-8") in faq.data
+    assert b"faq-assistant-concept-ru.mp4" in faq.data
     assert "Текстовая расшифровка ролика".encode("utf-8") in faq.data
     assert b"faq-assistant-poster.webp" in faq.data
     assert b"faq-assistant-ru.vtt" in faq.data

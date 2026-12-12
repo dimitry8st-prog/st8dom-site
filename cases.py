@@ -771,11 +771,11 @@ CASES = [
             "Демо-бот отвечает по тестовой базе знаний, кеширует похожие "
             "вопросы и умеет ответить из контекста, если модель недоступна. "
             "Промышленного внедрения у клиента нет. На этой странице — "
-            "рекламный ролик 40 секунд: плеер работает и без MP4."
+            "видеопрезентация MP4 и отдельная интерактивная раскадровка."
         ),
         "verification": (
             "Проверены индексация документов, типовые вопросы из базы, вопросы вне базы "
-            "и текстовая демонстрация на этой странице. Отдельный MP4-файл ролика в портале отсутствует."
+            "и два варианта презентации сценария на портале."
         ),
         "limitations": (
             "Это демонстрационный MVP, а не круглосуточная служба поддержки. "
@@ -1488,7 +1488,7 @@ CASES = [
         "architecture": "Вопрос → кеш → векторный поиск ChromaDB → контекст → модель → сохранение ответа.",
         "now_works": (
             "По README источника работает учебный сценарий на подготовленных документах. "
-            "Публичной клиентской базы и отдельной демонстрации на портале нет."
+            "На портале можно попробовать поиск по синтетическим документам и повтор ответа из кеша. Клиентская база не подключена."
         ),
         "verification": "Сверено описание источника: кеш, поиск фрагментов, сборка контекста и повторное использование ответа.",
         "limitations": (
@@ -1532,7 +1532,7 @@ CASES = [
         ),
         "role": "Собрал единый сценарий приёма разных типов сообщений и возврата понятного ответа.",
         "architecture": "Telegram → определение типа сообщения → разбор текста, PDF, изображения или голоса → ответ.",
-        "now_works": "В источнике описаны эти блоки. На портале нет подключённого бота и нет записи живого диалога.",
+        "now_works": "На портале доступны четыре отдельных сценария на безопасных примерах: текст, PDF, изображение и голос. Публичный бот и внешние модели не подключены.",
         "verification": "Сверены разделы источника: текст, PDF, изображение, голос и отдельная команда генерации изображения.",
         "limitations": (
             "Учебный проект. Обложка — демонстрационный макет. "
@@ -1574,7 +1574,7 @@ CASES = [
         ),
         "role": "Собрал индексацию, векторный поиск и сборку ответа по найденным фрагментам.",
         "architecture": "Документы → эмбеддинги → FAISS → контекст диалога → модель → ответ.",
-        "now_works": "По описанию источника бот работает на локальной папке документов. Публичный бот на портале не подключён.",
+        "now_works": "Веб-симулятор показывает ответы со ссылками на синтетические документы и уточнение по предыдущему вопросу. К Telegram и клиентским данным демо не подключено.",
         "verification": "Сверены индексация текстовых файлов, FAISS и два описанных способа вызова модели.",
         "limitations": (
             "Это учебный контур на своих документах. Обложка — демонстрационный макет. "
@@ -1669,6 +1669,55 @@ ZEROCODER_CASE_SLUGS = (
 )
 
 
+# Existing polished landing routes; keep their original generic scenarios available.
+PORTFOLIO_LANDING_DEMOS = {
+    "elan": "/demos/elan-landing/",
+    "corporate-site": "/demos/force-team/",
+}
+PORTFOLIO_CONCEPT_CAPTIONS = {
+    "faq-assistant": "faq-assistant-archive-ru.vtt",
+    "kpi-pulse": "kpi-pulse-ru.vtt",
+    "multimodal-ai-assistant": "multimodal-ai-assistant-ru.vtt",
+    "psychologist-landing": "psychologist-landing-ru.vtt",
+    "rag-chromadb-cache": "rag-chromadb-cache-ru.vtt",
+    "telegram-bot": "telegram-bot-ru.vtt",
+    "telegram-rag-bot": "telegram-rag-bot-ru.vtt",
+}
+PORTFOLIO_GALLERY_LABELS = {
+    "autosfera-ai": ("Интерфейс демо", "Маршрут в сервис", "Маршрут в продажи"),
+    "corporate-site": ("Главный экран", "Виды единоборств", "Расписание"),
+    "elan": ("Главный экран", "Услуги и цены", "Этапы консультации"),
+    "faq-assistant": ("Интерфейс демо", "Ответ из базы", "Сценарий передачи оператору"),
+    "kpi-pulse": ("Интерфейс демо", "Расчёт конверсии", "Месячные KPI и график"),
+    "legalbot": ("Интерфейс демо", "Черновик по учебному акту", "Нечитаемый документ"),
+    "multimodal-ai-assistant": ("Интерфейс демо", "Обработка текста", "Пример разбора PDF"),
+    "psychologist-landing": ("Главный экран", "Направления работы", "Как проходит консультация"),
+    "rag-chromadb-cache": ("Интерфейс демо", "Ответ с источником", "Повторный запрос из кеша"),
+    "telegram-bot": ("Интерфейс QuickReply", "Ответ на первое обращение", "Передача человеку"),
+    "telegram-rag-bot": ("Интерфейс демо", "Срок хранения и источник", "Уточняющий вопрос"),
+}
+
+
+def _portfolio_case(case):
+    slug = case["slug"]
+    result = {
+        **case, "hide_public_sources": True,
+        "demo_url": PORTFOLIO_LANDING_DEMOS.get(slug, case.get("demo_url")),
+        "gallery": tuple(
+            (f"portfolio/{slug}/gallery/{index:02}.webp", label)
+            for index, label in enumerate(PORTFOLIO_GALLERY_LABELS[slug], 1)
+        ),
+    }
+    if slug in PORTFOLIO_CONCEPT_CAPTIONS:
+        result.update(
+            showcase_video=f"{slug}-concept-ru.mp4",
+            showcase_captions=PORTFOLIO_CONCEPT_CAPTIONS[slug],
+        )
+    else:
+        result.update(showcase_video=case["video"], showcase_captions=case["video_captions"])
+    return result
+
+
 def get_all_cases():
     return CASES
 
@@ -1677,6 +1726,6 @@ def get_case(slug: str):
     for case in CASES:
         if case["slug"] == slug:
             if slug in ZEROCODER_CASE_SLUGS:
-                return {**case, "hide_public_sources": True}
+                return _portfolio_case(case)
             return case
     return None

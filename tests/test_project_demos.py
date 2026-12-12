@@ -39,7 +39,7 @@ def test_demo_links_cover_all_cases_and_catalog(client):
             'multimodal-ai-assistant', 'telegram-bot', 'telegram-rag-bot',
             'kpi-pulse', 'autosfera-ai', 'psychologist-landing', 'corporate-site',
         }:
-            assert 'Смотреть демо' in page or case.get('demo_url') is None and 'Обсудить адаптацию' in page
+            assert 'Открыть демо' in page and 'Обсудить проект' in page
         else:
             assert 'Открыть демонстрацию' in page
         assert 'case-hero--showcase' in page

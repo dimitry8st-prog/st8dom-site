@@ -27,3 +27,27 @@
 .demo-page section { scroll-margin-top:100px; }
 @media(max-width:980px) { .demo-hero,.demo-contact { grid-template-columns:1fr; gap:28px; } }
 @media(max-width:720px) { .demo-feature-grid,.demo-workspace,.demo-steps { grid-template-columns:1fr; } .demo-form-panel,.demo-workspace article { padding:20px; } .demo-nav { gap:12px 20px; } .demo-hero h1 { font-size:clamp(32px,8vw,44px); } }
+.demo-workspace > article { min-width:0; }
+.demo-workspace--chat [data-demo-input],.demo-workspace--chat pre { padding:14px 16px; border-radius:14px; background:var(--bg); border:1px solid var(--border); }
+.demo-workspace--chat [data-demo-input] { border-left:3px solid #f59e0b; }
+.demo-route { border-left:3px solid #f59e0b; padding:6px 12px; color:var(--muted); font-size:.94rem; }
+.demo-page blockquote { margin:12px 0 0; border-left:2px solid #f59e0b; padding-left:12px; overflow-wrap:anywhere; }
+.demo-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+.demo-metrics article,.demo-kpi-trend,.demo-table-wrap { padding:18px; border:1px solid var(--border); border-radius:16px; background:var(--card); }
+.demo-metrics span,.demo-metrics strong { display:block; }
+.demo-metrics strong { font-size:clamp(20px,4vw,36px); margin-top:8px; }
+.demo-kpi-trend { margin:18px 0; }
+.demo-kpi-trend figcaption,.demo-kpi-table caption { font-weight:700; text-align:left; margin-bottom:12px; }
+.demo-kpi-trend > div { display:grid; grid-template-columns:68px minmax(0,1fr) max-content; align-items:center; gap:10px; margin:9px 0; }
+.demo-kpi-trend meter { width:100%; min-width:0; }
+.demo-kpi-trend meter::-webkit-meter-optimum-value { background:#f59e0b; }
+.demo-kpi-trend meter::-moz-meter-bar { background:#f59e0b; }
+.demo-table-wrap { overflow-x:auto; }
+.demo-kpi-table { width:100%; border-collapse:collapse; text-align:right; font-size:.95rem; }
+.demo-kpi-table th,.demo-kpi-table td { border-bottom:1px solid var(--border); padding:8px 6px; white-space:nowrap; }
+.demo-kpi-table th:first-child { text-align:left; }
+@media(max-width:540px) { .demo-metrics { grid-template-columns:1fr; gap:8px; } .demo-metrics article { padding:12px 16px; } }
+.demo-doc-search { margin-top:24px; padding:24px; border:1px solid var(--border); border-radius:18px; background:var(--card); }
+.demo-doc-search label { display:block; margin-bottom:8px; }
+.demo-doc-search input { font:inherit; width:min(100%,520px); padding:12px 14px; color:var(--text); background:var(--bg); border:1px solid var(--border); border-radius:10px; }
+.demo-doc-search button { margin:12px 0 0; }

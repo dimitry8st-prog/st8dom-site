@@ -7,7 +7,12 @@
 {% block og_title %}{{ case.title }}{% endblock %}
 {% block og_description %}{{ case.card_summary }}{% endblock %}
 
+{% block extra_css %}
+  {% if case.hide_public_sources %}<link rel="stylesheet" href="{{ url_for('static', filename='css/portfolio-cases.css', v='20261212') }}">{% endif %}
+{% endblock %}
+
 {% block content %}
+{% set showcase_ready = case.showcase_video and static_exists('video/' + case.showcase_video) %}
 <div class="container">
   <section class="hero">
     <p class="eyebrow"><a href="{{ url_for('cases_list') }}">Кейсы</a> / {{ case.type }}</p>
@@ -23,12 +28,15 @@
         <div class="hero-cta">
           {% if case.hide_public_sources %}
             {% if case.demo_url %}
-              <a class="btn btn-ghost" href="{{ case.demo_url }}">Смотреть демо</a>
+              <a class="btn btn-primary" href="{{ case.demo_url }}">Открыть демо</a>
+            {% endif %}
+            {% if showcase_ready %}
+              <a class="btn btn-ghost" href="#portfolio-video">Смотреть видео</a>
             {% endif %}
             {% if case.slug == 'psychologist-landing' %}
-              <a class="btn btn-ghost" href="{{ url_for('contact', topic='website', project=case.slug) }}">Обсудить адаптацию</a>
+              <a class="btn btn-ghost" href="{{ url_for('contact', topic='website', project=case.slug) }}">Обсудить проект</a>
             {% else %}
-              <a class="btn btn-ghost" href="{{ url_for('contact', project=case.slug) }}">Обсудить адаптацию</a>
+              <a class="btn btn-ghost" href="{{ url_for('contact', project=case.slug) }}">Обсудить проект</a>
             {% endif %}
           {% else %}
             {% if case.demo_url %}
@@ -46,14 +54,44 @@
       </div>
       <figure class="case-cover{% if case.slug == 'corporate-site' %} case-cover--corporate{% endif %}">
         <img src="{{ url_for('static', filename='images/' + case.image) }}" alt="{{ case.image_alt }}" width="560" height="360">
+        {% if case.hide_public_sources %}<figcaption class="portfolio-cover-label">Демо / Концепт</figcaption>{% endif %}
       </figure>
     </div>
   </section>
 
-  {% if case.demo_reel %}
-    {{ faq_demo_player(case, static_exists) }}
-  {% elif case.video %}
-  <section class="s prose" aria-labelledby="case-video-heading">
+  {% if case.hide_public_sources %}
+  <section class="s portfolio-gallery" aria-labelledby="gallery-heading">
+    <h2 id="gallery-heading">Галерея проекта</h2>
+    <p>Экраны демонстрации и отдельные демонстрационные макеты. Данные не относятся к клиентам.</p>
+    <div class="portfolio-gallery-grid">
+      {% for image, label in case.gallery if static_exists('images/' + image) %}
+      <figure>
+        <a href="{{ url_for('static', filename='images/' + image) }}" aria-label="Увеличить: {{ label }}">
+          <img src="{{ url_for('static', filename='images/' + image) }}" alt="{{ label }}" loading="lazy" decoding="async">
+        </a>
+        <figcaption>{{ label }}</figcaption>
+      </figure>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if case.showcase_video and showcase_ready and case.showcase_video != case.video %}
+  <section id="portfolio-video" class="s prose" aria-labelledby="case-video-heading">
+    <h2 id="case-video-heading">Видеопрезентация</h2>
+    <div class="case-video">
+      <video controls playsinline preload="metadata" data-embedded-narration
+             poster="{{ url_for('static', filename='images/' + case.image) }}">
+        <source src="{{ url_for('static', filename='video/' + case.showcase_video) }}" type="video/mp4">
+        <track kind="captions" srclang="ru" label="Русский" default
+               src="{{ url_for('static', filename='subtitles/' + case.showcase_captions) }}">
+        Видео доступно в браузере с поддержкой MP4.
+      </video>
+    </div>
+    <p class="case-video-note">Демо / Концепт. Иллюстрированный сценарий на учебных данных, не запись работы клиента.</p>
+  </section>
+  {% elif case.video and not case.demo_reel %}
+  <section id="portfolio-video" class="s prose" aria-labelledby="case-video-heading">
     <h2 id="case-video-heading">Как это выглядит</h2>
     <div class="case-video">
       {% set clean_voice = 'audio/' + case.video.rsplit('.', 1)[0] + '-voice-only.mp3' %}
@@ -78,7 +116,11 @@
   </section>
   {% endif %}
 
-  {% if case.narration and not case.video and not case.demo_reel %}
+  {% if case.demo_reel %}
+    {{ faq_demo_player(case, static_exists) }}
+  {% endif %}
+
+  {% if case.narration and (showcase_ready or not case.video) and not case.demo_reel %}
   <section class="s prose" aria-labelledby="case-narration-heading">
     <h2 id="case-narration-heading">Текстовое сопровождение</h2>
     <p>{{ case.narration }}</p>
@@ -108,12 +150,12 @@
     <div class="case-actions">
       {% if case.hide_public_sources %}
         {% if case.demo_url %}
-          <a class="btn btn-ghost" href="{{ case.demo_url }}">Смотреть демо</a>
+          <a class="btn btn-ghost" href="{{ case.demo_url }}">Открыть демо</a>
         {% endif %}
         {% if case.slug == 'psychologist-landing' %}
-          <a class="btn btn-ghost" href="{{ url_for('contact', topic='website', project=case.slug) }}">Обсудить адаптацию</a>
+          <a class="btn btn-ghost" href="{{ url_for('contact', topic='website', project=case.slug) }}">Обсудить проект</a>
         {% else %}
-          <a class="btn btn-ghost" href="{{ url_for('contact', project=case.slug) }}">Обсудить адаптацию</a>
+          <a class="btn btn-ghost" href="{{ url_for('contact', project=case.slug) }}">Обсудить проект</a>
         {% endif %}
       {% else %}
         {% if case.demo_url %}
@@ -123,7 +165,7 @@
           <a class="btn btn-ghost" href="{{ url_for('contact', topic='faq') }}">Обсудить внедрение</a>
         {% endif %}
       {% endif %}
-      <a class="btn btn-tg" href="{{ telegram_url }}" data-track="telegram_click">Telegram-бот готовится</a>
+      {% if not case.hide_public_sources %}<a class="btn btn-tg" href="{{ telegram_url }}" data-track="telegram_click">Telegram-бот готовится</a>{% endif %}
     </div>
     {% if case.related_repos and not case.hide_public_sources %}
       <h2>Связанные репозитории</h2>
