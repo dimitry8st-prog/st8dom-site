@@ -201,6 +201,10 @@
             <img src="{{ url_for('static', filename='images/dis-brain-inhibitory-control.svg') }}" alt="Условная функциональная схема тормозного контроля: правая нижняя лобная кора и преддополнительная моторная область взаимодействуют с базальными ганглиями и регулируют моторный выход." width="680" height="420" style="max-width:100%;height:auto" loading="lazy">
             <figcaption>Тормозный контроль: упрощённая авторская функциональная схема по Aron, Robbins и Poldrack (2014). Не анатомическая карта и не буквальная модель DIS-VIF.</figcaption>
           </figure>
+        {% elif article.slug == 'mielin-amiloid-i-tayny-neyrodegeneratsii' and block.type == 'heading' and block.text == 'Иллюстрация: олигодендроциты и миелин' %}
+          <figure style="margin:1.5rem 0;text-align:center"><img src="{{ url_for('static', filename='images/dis-myelin-fgf.svg') }}" alt="Олигодендроцит поддерживает миелин; FGF1/FGF2 изменяют клеточное состояние, подавление сигнального пути частично обращает изменения." width="680" height="420" loading="lazy" style="max-width:100%;height:auto"><figcaption>Рис. 1. Условная авторская схема по исследованию Weigel и соавт. Полное восстановление повреждённого миелина не доказано.</figcaption></figure>
+        {% elif article.slug == 'mielin-amiloid-i-tayny-neyrodegeneratsii' and block.type == 'heading' and block.text == 'Иллюстрация: микроглия и амилоид' %}
+          <figure style="margin:1.5rem 0;text-align:center"><img src="{{ url_for('static', filename='images/dis-microglia-sting.svg') }}" alt="Старение, активация cGAS–STING, снижение активности MEF2 и нарушение поглощения бета-амилоида." width="680" height="420" loading="lazy" style="max-width:100%;height:auto"><figcaption>Рис. 2. Условная авторская схема по исследованию Lee и соавт. Эффект подавления STING изучался доклинически.</figcaption></figure>
         {% elif block.type == 'heading' and block.level == 2 %}
           {% set diagram.skip = false %}
           <h2>{{ block.text }}</h2>
