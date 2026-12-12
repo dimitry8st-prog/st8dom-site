@@ -48,7 +48,8 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 from assistant.answer import MAX_MESSAGE_LEN, answer_question
 from assistant.rate_limit import SlidingWindowLimiter, limiter
 from cases import FILTERS, get_all_cases, get_case
-from project_demos import all_demos, catalog_with_demos, get_demo
+from project_demos import all_demos, get_demo
+from portfolio_showcase import catalog_with_showcases
 from clinical_guidelines import (
     GUIDELINE_SPECIALTIES,
     GuidelineValidationError,
@@ -1107,7 +1108,7 @@ def create_app() -> Flask:
     def projects_catalog():
         return render_template(
             "projects.html",
-            projects=catalog_with_demos(),
+            projects=catalog_with_showcases(),
             filters=PROJECT_FILTERS,
             page_id="projects",
         )

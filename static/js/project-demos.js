@@ -94,6 +94,59 @@
       if (event.key === 'Enter') { event.preventDefault(); findDocument(); }
     });
   }
+  const labPicker = document.getElementById('lab-step');
+  if (labPicker?.id === 'lab-step') {
+    const lab = document.querySelector('[data-demo-lab]');
+    const labPanels = lab.querySelectorAll('[data-lab-panel]');
+    function renderLabPanel() {
+      labPanels.forEach(panel => { panel.hidden = panel.dataset.labPanel !== labPicker.value; });
+    }
+    labPicker.addEventListener('change', renderLabPanel);
+    renderLabPanel();
+    const passed = new Set();
+    const progress = lab.querySelector('[data-lab-progress]');
+    const quizzes = lab.querySelectorAll('[data-lab-quiz]');
+    quizzes.forEach((quiz, index) => {
+      const feedback = quiz.querySelector('[data-lab-feedback]');
+      quiz.querySelector('[data-lab-check]').addEventListener('click', () => {
+        const picked = quiz.querySelector('input:checked');
+        if (!picked) {
+          feedback.textContent = 'Сначала выберите перевод.';
+          return;
+        }
+        if (picked.value !== quiz.dataset.correct) {
+          feedback.textContent = 'Пока нет. Откройте подсказку и попробуйте ещё раз.';
+          quiz.querySelector('details').open = true;
+          return;
+        }
+        feedback.textContent = 'Верно. Теперь попробуйте повторить фразу по памяти.';
+        passed.add(index);
+        progress.textContent = 'Пройдено: ' + passed.size + ' из ' + quizzes.length;
+      });
+    });
+    lab.querySelectorAll('[data-lab-checklist]').forEach(checklist => {
+      const boxes = checklist.querySelectorAll('input[type="checkbox"]');
+      const count = checklist.querySelector('[data-lab-count]');
+      boxes.forEach(box => box.addEventListener('change', () => {
+        count.textContent = [...boxes].filter(item => item.checked).length + ' из ' + boxes.length + ' выполнено';
+      }));
+    });
+    const dbMode = lab.querySelector('[data-lab-db-mode]');
+    if (dbMode) {
+      const value = 4;
+      const number = new Intl.NumberFormat('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      dbMode.addEventListener('change', () => {
+        const output = lab.querySelector('[data-lab-db-result]');
+        if (dbMode.value === 'db') {
+          output.textContent = 'Повторное преобразование не требуется.';
+        } else {
+          const multiplier = dbMode.value === 'amplitude' ? 20 : 10;
+          output.textContent = multiplier + ' × log₁₀(4) ≈ ' + number.format(multiplier * Math.log10(value)) + ' дБ';
+        }
+      });
+    }
+  }
+
   const periodSelect = document.getElementById('kpi-period');
   if (periodSelect && typeof periodSelect.addEventListener === 'function') {
     const dashboard = document.querySelector('[data-kpi-dashboard]');
@@ -105,5 +158,41 @@
     }
     periodSelect.addEventListener('change', renderPeriod);
     renderPeriod();
+
+    const baseline = dashboard.querySelector('[data-kpi-compare]');
+    const digest = dashboard.querySelector('[data-kpi-digest]');
+    const chartData = document.getElementById('demo-kpi-periods');
+    if (baseline && digest && chartData?.textContent) {
+      const periods = JSON.parse(chartData.textContent);
+      const signed = digits => new Intl.NumberFormat('ru-RU', {
+        maximumFractionDigits: digits, signDisplay: 'exceptZero',
+      });
+      const amount = signed(0);
+      const difference = signed(1);
+      const percent = (n, denominator) => denominator ? 100 * n / denominator : null;
+      function renderDigest() {
+        const current = periods[periodSelect.value];
+        const prior = periods[baseline.value];
+        if (!current || !prior) return;
+        if (current === prior) {
+          digest.textContent = 'Выбран один и тот же месяц. Выберите другой базовый период.';
+          return;
+        }
+        const revenueDelta = current.revenue - prior.revenue;
+        const revenueRate = percent(revenueDelta, prior.revenue);
+        const currentRate = percent(current.purchases, current.leads);
+        const priorRate = percent(prior.purchases, prior.leads);
+        const conversion = currentRate !== null && priorRate !== null
+          ? difference.format(currentRate - priorRate) + ' п. п.'
+          : 'нет базы для сравнения';
+        digest.textContent = current.label + ' / ' + prior.label + ': выручка ' + amount.format(revenueDelta)
+          + ' ₽' + (revenueRate !== null ? ' (' + difference.format(revenueRate) + ' %)' : '')
+          + '; покупки ' + amount.format(current.purchases - prior.purchases)
+          + '; изменение конверсии: ' + conversion + '.';
+      }
+      baseline.addEventListener('change', renderDigest);
+      periodSelect.addEventListener('change', renderDigest);
+      renderDigest();
+    }
   }
 })();

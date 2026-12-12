@@ -14,7 +14,7 @@ MEDIA = {
     "rag-chromadb-cache": ("images/portfolio/rag-chromadb-cache/cover.webp",),
     "multimodal-ai-assistant": ("images/portfolio/multimodal-ai-assistant/cover.webp",),
     "telegram-rag-bot": ("images/portfolio/telegram-rag-bot/cover.webp",),
-    "kpi-pulse": ("images/portfolio/kpi-pulse/cover.svg",),
+    "kpi-pulse": ("images/portfolio/kpi-pulse/cover.webp",),
 }
 ABSENT = {
     "faq-assistant": ("video/faq-assistant-demo.mp4", "video/faq-assistant-demo-vertical.mp4"),
@@ -55,7 +55,7 @@ def test_public_case_pages_hide_source_links(client):
 def test_catalog_hides_repository_line_for_linked_cards(client):
     page = client.get("/projects/")
     html = page.get_data(as_text=True)
-    assert "Репозиторий готовится к публикации" in html
+    assert "Репозиторий готовится к публикации" not in html
     for name in ("AutoSfera-AI", "KPI-Pulse", "LegalBot-AI", "ÉLAN", "Сайт частного психолога"):
         card = html.split(f"<h2>{name}</h2>", 1)[1].split("</article>", 1)[0]
         assert "Репозиторий готовится к публикации" not in card

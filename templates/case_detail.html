@@ -107,7 +107,7 @@
         {% if case.video_captions %}
         <track kind="captions" srclang="ru" label="Русский" default src="{{ url_for('static', filename='subtitles/' + case.video_captions, v=case.media_version|default(none)) }}">
         {% endif %}
-        {{ case.video_fallback or ('Демонстрация на этой странице.' if case.hide_public_sources else 'Демонстрация бота. Если плеер не открывается, откройте репозиторий.') }}
+        {{ case.video_fallback or 'Демонстрация доступна в браузере с поддержкой MP4.' }}
       </video>
     </div>
     {% if case.video_note %}
@@ -167,14 +167,6 @@
       {% endif %}
       {% if not case.hide_public_sources %}<a class="btn btn-tg" href="{{ telegram_url }}" data-track="telegram_click">Telegram-бот готовится</a>{% endif %}
     </div>
-    {% if case.related_repos and not case.hide_public_sources %}
-      <h2>Связанные репозитории</h2>
-      <ul>
-        {% for repo in case.related_repos %}
-          <li><a href="{{ repo.url }}" target="_blank" rel="noopener">{{ repo.label }}</a></li>
-        {% endfor %}
-      </ul>
-    {% endif %}
   </section>
 
   {% if recommended_materials %}

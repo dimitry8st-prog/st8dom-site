@@ -25,3 +25,18 @@
 }
 .portfolio-gallery-grid figcaption { padding: .7rem .85rem; font-size: .9rem; }
 #portfolio-video { scroll-margin-top: 6rem; }
+
+.portfolio-card-cover {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  margin: .25rem 0 .45rem;
+  object-fit: cover;
+  border-radius: .65rem;
+  background: #101943;
+}
+.portfolio-grid [data-tags] { min-width: 0; }
+.portfolio-grid .project-actions { flex-wrap: wrap; }
+.project-video-modal { width: min(94vw, 880px); }
+.project-video-player { max-height: 68vh; }

@@ -5,12 +5,14 @@
 {% block og_title %}{{ projects|length }} отобранных проектов портала ДИС{% endblock %}
 {% block og_description %}Шесть флагманов и двенадцать качественных проектов портала ДИС.{% endblock %}
 
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/portfolio-cases.css', v='20261212-catalog') }}">{% endblock %}
+
 {% block content %}
 <div class="container container--wide">
   <section class="hero" style="padding-bottom:32px;border-bottom:none">
     <p class="eyebrow">// отобранное портфолио</p>
     <h1>{{ projects|length }} проектов</h1>
-    <p class="hero-sub">В начале — шесть флагманов. Затем двенадцать качественных проектов. У каждой карточки есть краткое описание, а при наличии ролика — кнопка просмотра.</p>
+    <p class="hero-sub">В начале — шесть флагманов. Затем двенадцать качественных проектов. В каждой карточке можно открыть демо, посмотреть видео или изучить кейс.</p>
   </section>
 
   <div class="portfolio-summary" aria-label="Состав портфолио">
@@ -32,21 +34,23 @@
         <span class="project-index">{{ "%02d"|format(loop.index) }}</span>
         <span class="project-kind">{{ "Флагман" if project.group == "flagship" else "Качественный проект" }}</span>
       </div>
+      <img class="portfolio-card-cover" src="{{ url_for('static', filename='images/' + project.image) }}"
+           alt="{{ project.image_alt }}" width="480" height="300" loading="lazy" decoding="async">
       <h2>{{ project.name }}</h2>
       <p>{{ project.summary }}</p>
       <div class="project-stack">
-        {% for area in project.areas %}<span class="tag">{{ area }}</span>{% endfor %}
+        {% for technology in project.tech %}<span class="tag">{{ technology }}</span>{% endfor %}
       </div>
       <div class="project-actions">
-        <a class="btn btn-primary btn-sm" href="{{ project.demo_url }}">Открыть демонстрацию</a>
-        {% if project.video %}
-        {% set clean_voice = 'audio/' + project.video.rsplit('.', 1)[0] + '-voice-only.mp3' %}
+        <a class="btn btn-primary btn-sm" href="{{ project.demo_url }}">Открыть демо</a>
+        {% if project.video and static_exists('video/' + project.video) %}
         <button
           class="btn btn-primary btn-sm project-video-trigger"
           type="button"
           data-video-src="{{ url_for('static', filename='video/' + project.video, v=project.media_version|default(none)) }}"
-          {% if static_exists(clean_voice) %}data-video-voice-src="{{ url_for('static', filename=clean_voice, v=project.media_version|default(none)) }}"{% endif %}
-          data-video-poster="{{ url_for('static', filename='video/' + project.poster) }}"
+          {% if project.clean_voice and static_exists('audio/' + project.clean_voice) %}data-video-voice-src="{{ url_for('static', filename='audio/' + project.clean_voice, v=project.media_version) }}"{% endif %}
+          {% if project.video_captions and static_exists('subtitles/' + project.video_captions) %}data-video-caption-src="{{ url_for('static', filename='subtitles/' + project.video_captions, v=project.media_version) }}"{% endif %}
+          data-video-poster="{{ url_for('static', filename=('images/' + project.poster_image) if project.poster_image else ('video/' + project.poster)) }}"
           data-video-title="{{ project.name }}"
         >▶ Смотреть видео</button>
         {% endif %}
@@ -54,14 +58,10 @@
         <a class="btn btn-ghost btn-sm" href="{{ url_for('case_detail', slug=project.case_slug) }}">Подробнее</a>
         {% endif %}
       </div>
-      {% if project.case_slug not in ["autosfera-ai", "legalbot", "elan", "psychologist-landing", "kpi-pulse"] %}
-      <span class="repository-pending">Репозиторий готовится к публикации</span>
-      {% endif %}
     </article>
     {% endfor %}
   </div>
 
-  <p class="portfolio-note">Репозитории откроются постепенно после переименования, обновления README и проверки материалов: сначала у шести флагманов, затем у остальных проектов.</p>
 </div>
 
 <dialog class="project-video-modal" id="project-video-modal" aria-labelledby="project-video-title">
@@ -70,7 +70,8 @@
     <button class="project-video-close" type="button" aria-label="Закрыть видео">×</button>
   </div>
   <video class="project-video-player" muted controls preload="none" playsinline>
-    <source src="" type="video/mp4">
+    <source type="video/mp4">
+    <track kind="captions" srclang="ru" label="Русский">
     Ваш браузер не поддерживает воспроизведение видео.
   </video>
 </dialog>
