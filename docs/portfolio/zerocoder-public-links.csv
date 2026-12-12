@@ -1,12 +1,12 @@
-name,zerocoder_url,st8dom_case_url,st8dom_demo_url,live_http,review
-LegalBot,не проверено,https://st8dom.ru/cases/legalbot/,,200,страница живая до этой ветки; ссылка карточки Zerocoder не менялась
-ÉLAN,не проверено,https://st8dom.ru/cases/elan/,,200,страница живая до этой ветки; ссылка карточки Zerocoder не менялась
-RAG-ассистент ChromaDB,не проверено,https://st8dom.ru/cases/rag-chromadb-cache/,,404,локальный кейс подготовлен; на живом сайте адреса ещё нет
-FAQ-ассистент,не проверено,https://st8dom.ru/cases/faq-assistant/,,200,страница живая до этой ветки; MP4 ролика нет
-Multimodal AI Assistant,не проверено,https://st8dom.ru/cases/multimodal-ai-assistant/,,404,локальный кейс подготовлен; на живом сайте адреса ещё нет
-QuickReply,не проверено,https://st8dom.ru/cases/telegram-bot/,,200,страница живая до этой ветки; ссылка карточки Zerocoder не менялась
-Telegram RAG Bot,не проверено,https://st8dom.ru/cases/telegram-rag-bot/,,404,локальный кейс подготовлен; на живом сайте адреса ещё нет
-KPI Pulse,не проверено,https://st8dom.ru/cases/kpi-pulse/,https://st8dom.ru/demos/kpi-pulse/,404,кейс на живом сайте не проверен; локально страница и учебное демо есть
-AutoSfera AI,не проверено,https://st8dom.ru/cases/autosfera-ai/,,200,страница живая до этой ветки; локально подготовлен фрагмент 40 с, на живом сайте его ещё нет
-Лендинг психолога,не проверено,https://st8dom.ru/cases/psychologist-landing/,https://st8dom.ru/demos/psychologist/,200,демо тоже ответило 200; ссылка карточки Zerocoder не менялась
-Force Team,не проверено,https://st8dom.ru/cases/corporate-site/,,200,страница живая до этой ветки; ссылка карточки Zerocoder не менялась
+name,zerocoder_url,st8dom_case_url,st8dom_demo_url,live_http,zerocoder_web_link,review
+LegalBot,https://marketplace.zerocoder.ru/project/legalbot-ai-assistent-dlia-analiza-sudebnykh-reshenii,https://st8dom.ru/cases/legalbot/,,200,case_confirmed,Ссылка сохранена на портале; 4 повреждённых изображения остаются
+ÉLAN,https://marketplace.zerocoder.ru/project/elan-kabinet-dokazatelnoi-kosmetologii,https://st8dom.ru/cases/elan/,,200,case_confirmed,Ссылка изменена и сохранена; обложка и галерея требуют исправления
+RAG ChromaDB,https://marketplace.zerocoder.ru/project/rag-assistent-s-chromadb-i-keshirovaniem,https://st8dom.ru/cases/rag-chromadb-cache/,,404,not_replaced,Кейс подготовлен в PR115; пока не заменять ссылку
+Умная поддержка клиентов,https://marketplace.zerocoder.ru/project/ii-assistent-na-baze-n8n-14,https://st8dom.ru/cases/faq-assistant/,,200,case_confirmed,Ссылка изменена и сохранена; нет отдельного MP4
+Multimodal AI Assistant,https://marketplace.zerocoder.ru/project/multimodal-ai-assistant-telegram-bot-dlia-pdf-foto-i-golosa,https://st8dom.ru/cases/multimodal-ai-assistant/,,404,not_replaced,Кейс подготовлен в PR115; пока не заменять ссылку
+QuickReply,https://marketplace.zerocoder.ru/project/quickreply-pervaia-liniia-podderzhki-v-telegram,https://st8dom.ru/cases/telegram-bot/,,200,case_confirmed,Ссылка изменена и сохранена
+Telegram RAG Bot,https://marketplace.zerocoder.ru/project/telegram-rag-bot-otvety-po-dokumentam-kompanii,https://st8dom.ru/cases/telegram-rag-bot/,,404,not_replaced,Кейс подготовлен в PR115; пока не заменять ссылку
+KPI Pulse,https://marketplace.zerocoder.ru/project/kpi-pulse-ai-analitik-biznes-pokazatelei,https://st8dom.ru/cases/kpi-pulse/,https://st8dom.ru/demos/kpi-pulse/,404,not_replaced,Кейс подготовлен в PR115; пока не заменять ссылку
+AutoSfera AI,https://marketplace.zerocoder.ru/project/autosfera-ai-edinyi-intellekt-avtodilera,https://st8dom.ru/cases/autosfera-ai/,,200,case_confirmed,Ссылка изменена и сохранена; 40-секундное видео пока только в PR115
+Лендинг психолога,https://marketplace.zerocoder.ru/project/lending-chastnogo-psikhologa-sait-chastnoi-praktiki,https://st8dom.ru/cases/psychologist-landing/,https://st8dom.ru/demos/psychologist/,200,demo_confirmed,Существующая ссылка на демо корректна
+Force Team,https://marketplace.zerocoder.ru/project/force-team-lending-kluba-edinoborstv,https://st8dom.ru/cases/corporate-site/,,200,case_confirmed,Ссылка изменена и сохранена; 35-секундное видео пока только в PR115
