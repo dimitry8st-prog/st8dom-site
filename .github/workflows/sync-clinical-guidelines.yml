@@ -55,25 +55,87 @@ jobs:
           SSH_HOST: ${{ secrets.SSH_HOST }}
           SSH_USER: ${{ secrets.SSH_USER }}
           SSH_PRIVATE_KEY: ${{ secrets.SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+          CLINICAL_GUIDELINES_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
         run: |
-          # Минздрав отвечает с VPS, но соединения с GitHub runners истекают.
+          # Сбор идёт с VPS, где ранее получали ответ Минздрава.
           # Ключ остаётся во временном файле, сетевой сбор не меняет БД портала.
           umask 077
           key_file="$RUNNER_TEMP/medical-sync-key"
+          known_hosts_file="$RUNNER_TEMP/medical-known-hosts"
+          report_file="$RUNNER_TEMP/clinical-guidelines-report.json"
+          snapshot_file="$RUNNER_TEMP/medical-snapshot.json"
           trap 'rm -f "$key_file"' EXIT
-          printf '%s\n' "$SSH_PRIVATE_KEY" > "$key_file"
-          remote_args="--pages 5"
-          if [[ "${{ inputs.full_sync }}" == "true" ]]; then
-            remote_args="--full"
+
+          write_failure_report() {
+            local phase="$1"
+            local error_name="$2"
+            python - "$report_file" "$phase" "$error_name" "$CLINICAL_GUIDELINES_RUN_ID" <<'PY'
+          import json, sys
+          from datetime import datetime, timezone
+          report_path, phase, error_name, run_id = sys.argv[1:5]
+          payload = {
+              "ok": False,
+              "scanned": 0,
+              "matched": 0,
+              "international": 0,
+              "stored": 0,
+              "sources": {
+                  "minzdrav": {
+                      "ok": False,
+                      "error": error_name,
+                      "failure_phase": phase,
+                      "scanned": 0,
+                      "matched": 0,
+                  },
+                  "aao_hnsf": {
+                      "ok": False,
+                      "error": error_name,
+                      "failure_phase": phase,
+                      "scanned": 0,
+                      "matched": 0,
+                  },
+              },
+              "errors": [f"ssh: {error_name}"],
+              "checked_at": datetime.now(timezone.utc).isoformat(),
+              "run_id": run_id,
+              "clinical_notification": False,
+          }
+          Path = __import__("pathlib").Path
+          Path(report_path).write_text(json.dumps(payload, ensure_ascii=False) + "\n", encoding="utf-8")
+          PY
+          }
+
+          if [[ -z "${SSH_KNOWN_HOSTS:-}" ]]; then
+            echo "::error::Секрет SSH_KNOWN_HOSTS не задан. Нужен ключ хоста VPS, сверенный владельцем через доверенный административный канал."
+            write_failure_report ssh MissingSSHKnownHosts
+            exit 1
           fi
+          printf '%s\n' "$SSH_PRIVATE_KEY" > "$key_file"
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > "$known_hosts_file"
+
+          remote_args="--pages 5 --run-id $CLINICAL_GUIDELINES_RUN_ID"
+          if [[ "${{ inputs.full_sync }}" == "true" ]]; then
+            remote_args="--full --run-id $CLINICAL_GUIDELINES_RUN_ID"
+          fi
+
+          set +e
           ssh -i "$key_file" -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=20 \
-            -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile="$RUNNER_TEMP/medical-known-hosts" \
+            -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$known_hosts_file" \
             "$SSH_USER@$SSH_HOST" \
             "cd /srv/st8dom && docker compose exec -T app python - $remote_args" \
-            < scripts/export_remote_clinical_guidelines.py > "$RUNNER_TEMP/medical-snapshot.json"
+            < scripts/export_remote_clinical_guidelines.py > "$snapshot_file"
+          ssh_status=$?
+          set -e
+          if [[ $ssh_status -ne 0 ]]; then
+            echo "::error::SSH или удалённый сбор завершился с кодом $ssh_status"
+            write_failure_report ssh SSHError
+            exit "$ssh_status"
+          fi
+
           python scripts/sync_clinical_guidelines_vault.py \
-            --snapshot "$RUNNER_TEMP/medical-snapshot.json" \
-            --report-file "$RUNNER_TEMP/clinical-guidelines-report.json"
+            --snapshot "$snapshot_file" \
+            --report-file "$report_file"
 
       - name: Отчёт по каждому источнику
         if: always() && steps.collect.outcome != 'skipped'
@@ -89,11 +151,43 @@ jobs:
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
               summary.write("## Медицинские источники\n\n| Источник | Результат |\n| --- | --- |\n")
               for source, result in data["sources"].items():
-                  status = "Проверен" if result["ok"] else "Ошибка: " + result["error"]
+                  if result.get("ok"):
+                      status = "Проверен"
+                  elif result.get("deferred"):
+                      status = "Отложен: " + result.get("error", "deferred")
+                  else:
+                      status = "Ошибка: " + result.get("error", "unknown")
+                  status += f"; строк: {result.get('scanned', '—')}, время: {result.get('elapsed_seconds', '—')} с"
+                  if result.get("failure_phase"):
+                      status += f", фаза: {result['failure_phase']}"
+                  if result.get("http_status") is not None:
+                      status += f", HTTP: {result['http_status']}"
+                  if "failed_page" in result:
+                      status += f", страница сбоя: {result['failed_page']}"
+                  if result.get("coverage"):
+                      status += f", охват: {result['coverage']}"
+                  if result.get("collector_sha"):
+                      status += f", SHA сборщика: {result['collector_sha'][:12]}"
+                  if result.get("last_success_at"):
+                      status += f", последний успех: {result['last_success_at']}"
                   summary.write(f"| {source} | {status} |\n")
-              summary.write(f"\nКарточек в сохранённом реестре: {data['stored']}.\n")
-              if data["errors"]:
+              summary.write(f"\nКарточек в сохранённом реестре: {data.get('stored', '—')}.\n")
+              if data.get("run_id"):
+                  summary.write(f"\nИдентификатор запуска: `{data['run_id']}`.\n")
+              if data.get("collector_sha"):
+                  summary.write(f"\nSHA сборщика: `{data['collector_sha']}`.\n")
+              if data.get("coverage"):
+                  summary.write(f"\nОхват: `{data['coverage']}`.\n")
+              if data.get("review_flags"):
+                  summary.write("\nТребуется проверка:\n")
+                  for flag in data["review_flags"]:
+                      summary.write(f"- `{flag}`\n")
+              if data.get("errors"):
                   summary.write("\nСохранены результаты доступных источников; прежние карточки сохранены.\n")
+              summary.write(
+                  "\nКлиническое уведомление автоматически не создаётся; "
+                  "нужна сверка официальной публикации, пункта/редакции и клинической значимости.\n"
+              )
           PY
 
       - name: Сохранить изменения
