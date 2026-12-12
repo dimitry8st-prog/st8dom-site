@@ -19,5 +19,7 @@ def test_astra_stop_article(client):
     assert "17,41%" in html and "29,28%" in html
     assert "исследовательские гипотезы" in html
     assert "dis-stop-control.svg" in html
+    assert "dis-brain-inhibitory-control.svg" in html
+    assert client.get("/static/images/dis-brain-inhibitory-control.svg").status_code == 200
     assert client.get("/static/images/dis-stop-control.svg").status_code == 200
     assert URL.encode() in client.get("/sitemap.xml").data
