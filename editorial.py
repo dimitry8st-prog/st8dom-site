@@ -366,6 +366,11 @@ def ensure_editorial_seed() -> None:
     )
 
     ensure_published_content_package(
+        "gpt-6-3-astra-stop-control-2026-12-12.json",
+        datetime(2026, 12, 12, 10, 32, tzinfo=timezone.utc),
+    )
+
+    ensure_published_content_package(
         "vestibular-rehabilitation-2026-12-12.json",
         datetime(2026, 12, 12, 9, 31, tzinfo=timezone.utc),
     )
