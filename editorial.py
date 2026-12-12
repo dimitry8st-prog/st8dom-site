@@ -366,6 +366,11 @@ def ensure_editorial_seed() -> None:
     )
 
     ensure_published_content_package(
+        "vestibular-rehabilitation-2026-12-12.json",
+        datetime(2026, 12, 12, 9, 31, tzinfo=timezone.utc),
+    )
+
+    ensure_published_content_package(
         "antidepressants-s4-2026-12-12.json",
         datetime(2026, 12, 12, tzinfo=timezone.utc),
     )
