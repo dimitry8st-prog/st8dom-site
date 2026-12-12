@@ -8,7 +8,8 @@ from app import app
 from cases import get_all_cases
 from extensions import db
 from models import AdminUser, Inquiry
-from project_demos import PROFILES, all_demos, catalog_with_demos
+from project_demos import PROFILES, all_demos
+from portfolio_showcase import catalog_with_showcases
 
 
 @pytest.mark.parametrize('demo', all_demos(), ids=lambda d: d['slug'])
@@ -30,7 +31,7 @@ def test_demo_is_complete_and_form_tracks_project(client, demo):
 
 def test_demo_links_cover_all_cases_and_catalog(client):
     html = client.get('/projects/').get_data(as_text=True)
-    for project in catalog_with_demos():
+    for project in catalog_with_showcases():
         assert f'href="{project["demo_url"]}"' in html
     for case in get_all_cases():
         page = client.get('/cases/' + case['slug'] + '/').get_data(as_text=True)
@@ -38,6 +39,7 @@ def test_demo_links_cover_all_cases_and_catalog(client):
             'legalbot', 'elan', 'rag-chromadb-cache', 'faq-assistant',
             'multimodal-ai-assistant', 'telegram-bot', 'telegram-rag-bot',
             'kpi-pulse', 'autosfera-ai', 'psychologist-landing', 'corporate-site',
+            'life-os', 'meeting-360', 'medbot-ai', 'lingua-360', 'sar-gpt-analyzer', 'onboardflow-ai',
         }:
             assert 'Открыть демо' in page and 'Обсудить проект' in page
         else:

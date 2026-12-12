@@ -51,3 +51,11 @@
 .demo-doc-search label { display:block; margin-bottom:8px; }
 .demo-doc-search input { font:inherit; width:min(100%,520px); padding:12px 14px; color:var(--text); background:var(--bg); border:1px solid var(--border); border-radius:10px; }
 .demo-doc-search button { margin:12px 0 0; }
+.demo-lab-panel { border:1px solid var(--border); border-radius:18px; padding:22px; background:var(--card); }
+.demo-lab-panel h3 { margin-top:0; }
+.demo-lab-panel fieldset { margin:16px 0 0; border:1px solid var(--border); border-radius:10px; padding:10px 14px; min-width:0; }
+.demo-lab-choice { display:block; line-height:1.55; padding:8px 0; cursor:pointer; }
+.demo-lab-choice input { accent-color:#f59e0b; margin-right:6px; }
+.demo-lab-panel .btn { margin-top:9px; }
+.demo-lab-panel [data-lab-feedback],.demo-lab-panel [data-lab-count] { margin-bottom:0; }
+@media(max-width:540px) { .demo-lab-panel { padding:16px; } }

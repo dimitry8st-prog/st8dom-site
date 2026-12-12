@@ -225,8 +225,8 @@ CASES = [
             "mock-режим без ключа и live-режим с DeepSeek."
         ),
         "verification": (
-            "Репозиторий github.com/dimitry8st-prog/Vitalis-Medical-AI содержит код, "
-            "README, инструкции запуска, системные промпты, тесты и регламент проверки "
+            "Материалы проверки включают "
+            "инструкции запуска, тесты и правила проверки "
             "новых источников перед добавлением в базу знаний."
         ),
         "limitations": (
@@ -240,6 +240,7 @@ CASES = [
         "related_repos": [],
         "demo_url": None,
         "video": "vitalis-medical-ai.mp4",
+        "video_captions": "vitalis-medical-ai-catalog-ru.vtt",
         "video_poster": "Vitalis-Medical-AI-FL.png",
         "video_note": (
             "55 секунд: задача Vitalis, российский и международный поиск, локальная база, "
@@ -292,12 +293,12 @@ CASES = [
             "и CRM описаны как отдельные интеграции, подключаемые по этапам."
         ),
         "now_works": (
-            "В открытом репозитории опубликовано подробное техническое задание: аудитория, "
+            "Подготовлено подробное техническое задание: аудитория, "
             "функции, данные товара, интеграции, UX, безопасность, план разработки, риски "
-            "и критерии приёмки. Работающий интернет-магазин в репозитории пока не опубликован."
+            "и критерии приёмки. Работающий интернет-магазин в этом кейсе пока не представлен."
         ),
         "verification": (
-            "Репозиторий github.com/dimitry8st-prog/Zdorowii_magazin: техническое задание "
+            "Проверка опирается на техническое задание "
             "с требованиями к каталогу, корзине, оформлению заказа, личному кабинету, "
             "админ-панели и внешним интеграциям. Горизонтальный промо-ролик 16:9 — на этой странице."
         ),
@@ -315,7 +316,7 @@ CASES = [
         "video_poster": "biobalance-promo-poster.webp",
         "video_captions": "biobalance-promo-ru.vtt",
         "video_fallback": (
-            "Рекламный ролик BioBalance Store. Если плеер не открывается, откройте репозиторий."
+            "Рекламный ролик BioBalance Store. Ролик доступен в браузере с поддержкой MP4."
         ),
         "video_note": (
             "30 секунд, 16:9: безглютеновый каталог, состав и аллергены, заказ за несколько шагов. "
@@ -368,7 +369,7 @@ CASES = [
             "Промышленного внедрения у клиента нет."
         ),
         "verification": (
-            "Репозиторий github.com/dimitry8st-prog/-_-360: README, Docker Compose, "
+            "Материалы проверки: Docker Compose, "
             "pytest, промо-ролик на этой странице и на главной демо-сайта."
         ),
         "limitations": (
@@ -394,6 +395,7 @@ CASES = [
         ],
         "demo_url": None,
         "video": "dis-reputatsiya-360-16x9.mp4",
+        "video_captions": "dis-reputatsiya-360-16x9-catalog-ru.vtt",
         "video_poster": "dis-reputatsiya-360-poster.jpg",
         "video_note": (
             "53 секунды: отзыв с сайта → тон и черновик OpenAI → "
@@ -532,7 +534,7 @@ CASES = [
             "у клиента нет."
         ),
         "verification": (
-            "Репозиторий github.com/dimitry8st-prog/DocPulse--- : README, "
+            "Материалы проверки: "
             "pytest test_document_analysis.py на моках, sample PDF, "
             "демо-видео на этой странице."
         ),
@@ -553,6 +555,7 @@ CASES = [
         ],
         "demo_url": None,
         "video": "docpulse-demo.mp4",
+        "video_captions": "docpulse-demo-catalog-ru.vtt",
         "video_poster": "docpulse-demo-poster.png",
         "video_note": (
             "44 секунды живого прогона: PDF в Telegram → структурированный отчёт. "
@@ -606,7 +609,7 @@ CASES = [
             "Промышленного внедрения у клиента нет."
         ),
         "verification": (
-            "Репозиторий github.com/dimitry8st-prog/-AI--360: README, Docker, "
+            "Материалы проверки: Docker, "
             "pytest, демо-пользователи, рекламный ролик 60 с на этой странице."
         ),
         "limitations": (
@@ -688,7 +691,7 @@ CASES = [
             "Промышленного внедрения у клиента нет."
         ),
         "verification": (
-            "Репозиторий github.com/dimitry8st-prog/-360: README, pytest, "
+            "Материалы проверки: pytest, "
             "Docker Compose, рекламный ролик 60 с на этой странице."
         ),
         "limitations": (
@@ -927,11 +930,11 @@ CASES = [
         "now_works": (
             "KPI Pulse запускается локально: загрузка данных, расчёт метрик, "
             "вопросы к таблице и рассылка дайджеста. Модуль выгрузки описан "
-            "по действующему портфолио; отдельный публичный репозиторий "
+            "по действующему портфолио; отдельный публичный продукт "
             "выгрузки не опубликован."
         ),
         "verification": (
-            "KPI Pulse: автоматические тесты репозитория и прогон на тестовой "
+            "KPI Pulse: автоматические проверки и прогон на тестовой "
             "таблице. Выгрузка витрин проверяется сверкой сумм с кабинетом "
             "за выбранную финансовую неделю."
         ),
@@ -1245,7 +1248,7 @@ CASES = [
             "фактов и копирование черновика. Промышленной рассылки нет."
         ),
         "verification": (
-            "Репозиторий github.com/dimitry8st-prog/RedCat-AI: README, "
+            "Материалы проверки: "
             "Docker Compose, /health, отказ без ключа модели."
         ),
         "limitations": (
@@ -1284,7 +1287,7 @@ CASES = [
         "filters": ["telegram", "ai-agents", "backend"],
         "badge": "Meetings · AI",
         "badge_class": "badge-bot",
-        "image": "case-meeting360-v2.webp",
+        "image": "portfolio/meeting-360/cover.webp",
         "image_alt": "Встреча 360 распознаёт спикеров и превращает разговор в задачи",
         "card_summary": (
             "В Telegram отправляете видео или аудио встречи — бот возвращает "
@@ -1313,7 +1316,7 @@ CASES = [
             "и отчёт. Промышленного внедрения у клиента нет."
         ),
         "verification": (
-            "Репозиторий github.com/dimitry8st-prog/meeting-360: README, "
+            "Материалы проверки: "
             "Docker, критерии в prompt-audit.md."
         ),
         "limitations": (
@@ -1351,7 +1354,7 @@ CASES = [
         "filters": ["ai-agents", "rag", "backend"],
         "badge": "Lingua · RAG",
         "badge_class": "badge-rag",
-        "image": "case-lingua360-v2.webp",
+        "image": "portfolio/lingua-360/cover.webp",
         "image_alt": "ДИС Lingua 360 помогает тренировать речь, чтение и произношение",
         "card_summary": (
             "Персональный кабинет: английский и испанский, маршрут CEFR, "
@@ -1381,7 +1384,7 @@ CASES = [
             "10 этапов и healthcheck в Docker. Это не курс с преподавателем."
         ),
         "verification": (
-            "Репозиторий github.com/dimitry8st-prog/-Lingua-360: README, "
+            "Материалы проверки: "
             "демо-вход, Docker."
         ),
         "limitations": (
@@ -1411,7 +1414,7 @@ CASES = [
         "filters": ["ai-agents", "backend"],
         "badge": "HR · onboarding",
         "badge_class": "badge-bot",
-        "image": "case-onboardflow-v2.webp",
+        "image": "portfolio/onboardflow-ai/cover.webp",
         "image_alt": "OnboardFlow AI ведёт нового сотрудника по маршруту адаптации",
         "card_summary": (
             "Ассистент адаптации отвечает по контролируемой CSV-базе, "
@@ -1440,7 +1443,7 @@ CASES = [
             "не кадровая система компании."
         ),
         "verification": (
-            "Репозиторий github.com/dimitry8st-prog/OnboardFlow_AI: README, "
+            "Материалы проверки: "
             "data/knowledge_base.csv, docs/HANDOVER.md."
         ),
         "limitations": (
@@ -1487,7 +1490,7 @@ CASES = [
         "role": "Собрал учебный контур: хранилище фрагментов, поиск, кеш и запрос к модели с переданным контекстом.",
         "architecture": "Вопрос → кеш → векторный поиск ChromaDB → контекст → модель → сохранение ответа.",
         "now_works": (
-            "По README источника работает учебный сценарий на подготовленных документах. "
+            "Учебный сценарий работает на подготовленных документах. "
             "На портале можно попробовать поиск по синтетическим документам и повтор ответа из кеша. Клиентская база не подключена."
         ),
         "verification": "Сверено описание источника: кеш, поиск фрагментов, сборка контекста и повторное использование ответа.",
@@ -1603,7 +1606,7 @@ CASES = [
         "filters": ["automation", "backend"],
         "badge": "KPI · локальный MVP",
         "badge_class": "badge-py",
-        "image": "portfolio/kpi-pulse/cover.svg",
+        "image": "portfolio/kpi-pulse/cover.webp",
         "image_alt": "Демонстрационный макет KPI Pulse: таблица, показатели и короткий дайджест",
         "card_summary": (
             "Локальный MVP принимает CSV или Google Sheets, собирает показатели, "
@@ -1643,6 +1646,98 @@ CASES = [
 ]
 
 
+CASES.extend([{'slug': 'life-os',
+  'title': 'Life-OS: от входящего материала к связанной заметке',
+  'short_title': 'Life-OS',
+  'type': 'Управление знаниями · Obsidian',
+  'filters': ['rag', 'automation'],
+  'badge': 'Knowledge',
+  'badge_class': 'badge-rag',
+  'image': 'portfolio/life-os/cover.webp',
+  'image_alt': 'Мокап Life-OS: сбор материала, заметка и поиск',
+  'card_summary': 'Сбор и классификация материалов с сохранением в Obsidian и поиском по связанным заметкам.',
+  'problem': 'Материалы расходятся по вкладкам и папкам, а сохранённое трудно найти и связать с предыдущей '
+             'работой.',
+  'solution': 'Маршрут начинается с материала и заканчивается заметкой с метаданными, источником и ссылками '
+              'на соседние темы.',
+  'role': 'Проектирование маршрута, структуры заметки и сценария повторного использования знаний.',
+  'architecture': 'Материал → извлечение текста → классификация → Markdown-заметка → поиск по библиотеке и '
+                  'связи.',
+  'now_works': 'Локально предусмотрены сбор материалов, заметки Markdown и поиск. Веб-демо показывает шаги '
+               'на отдельной учебной коллекции.',
+  'verification': 'В демо можно выбрать материал, пройти обработку и открыть связанные учебные заметки. '
+                  'Результат не записывается в личное хранилище.',
+  'limitations': 'Публичная витрина не подключена к личным заметкам, архиву Obsidian или рабочим API. '
+                 'Действия в учебной коллекции не заменяют реальный импорт.',
+  'status': 'локальная система знаний / веб-демо',
+  'tech': ['Python', 'Markdown', 'Obsidian', 'Поиск'],
+  'repo_url': None,
+  'related_repos': [],
+  'demo_url': None,
+  'next_steps': 'В закрытом контуре проверять происхождение источников, дубликаты и полезность связей на '
+                'собственном наборе материалов.'},
+ {'slug': 'medbot-ai',
+  'title': 'MedBot-AI: концепт помощника с проверкой источников',
+  'short_title': 'MedBot-AI',
+  'type': 'Медицинская информация · проектирование',
+  'filters': ['ai-agents', 'rag'],
+  'badge': 'Concept',
+  'badge_class': 'badge-ai',
+  'image': 'portfolio/medbot-ai/cover.webp',
+  'image_alt': 'Концепт MedBot-AI: источник, цитата и отметка о достаточности данных',
+  'card_summary': 'Концепт интерфейса для поиска медицинских источников и проверки того, на чём основан '
+                  'ответ.',
+  'problem': 'При поиске медицинской информации важно видеть, какой источник поддерживает вывод и где '
+             'доказательств недостаточно.',
+  'solution': 'Макет разделяет запрос, карточку источника, выдержку и решение о достаточности материалов.',
+  'role': 'Проектирование интерфейса, структуры ответа и границ использования учебного прототипа.',
+  'architecture': 'Проектируемый маршрут: запрос → поиск источника → проверка доказательств → ответ с '
+                  'ограничениями → оценка специалистом.',
+  'now_works': 'На портале работает интерактивный концепт на синтетических примерах. Исходная документация '
+               'описывает архитектуру и план платформы, а не работающий клинический сервис.',
+  'verification': 'В демо можно раскрыть карточку источника и посмотреть, как интерфейс обозначает '
+                  'отсутствие достаточных доказательств.',
+  'limitations': 'Никаких диагнозов, назначений, данных пациентов или подключения к медицинским системам. '
+                 'Синтетические материалы не являются клиническими рекомендациями.',
+  'status': 'Концепт / проектирование',
+  'tech': ['RAG · проектирование', 'Источники', 'Оценка доказательств'],
+  'repo_url': None,
+  'related_repos': [],
+  'demo_url': None,
+  'next_steps': 'Подобрать проверяемый набор источников и определить критерии оценки до разработки рабочего '
+                'контура.'},
+ {'slug': 'sar-gpt-analyzer',
+  'title': 'SAR-GPT-Analyzer: подготовка радарного растра в QGIS',
+  'short_title': 'SAR-GPT-Analyzer',
+  'type': 'Геоданные · плагин QGIS',
+  'filters': ['backend', 'automation'],
+  'badge': 'QGIS · SAR',
+  'badge_class': 'badge-py',
+  'image': 'portfolio/sar-gpt-analyzer/cover.webp',
+  'image_alt': 'Демо-интерфейс проверки синтетического радарного растра',
+  'card_summary': 'Проверка растра, геопривязки и статистики, преобразование амплитуды или интенсивности в '
+                  'децибелы. ИИ-интерпретация запланирована.',
+  'problem': 'До интерпретации радарных данных нужно убедиться в читаемости файла, корректной геопривязке и '
+             'единицах измерения.',
+  'solution': 'Базовый плагин проверяет характеристики входного растра и переводит значения в децибелы с '
+              'учётом их типа.',
+  'role': 'Подготовка сценария проверки входных данных и демонстрации базовой обработки.',
+  'architecture': 'Растр → проверка свойств и геопривязки → статистика → преобразование в дБ → слой для '
+                  'дальнейшего анализа в QGIS.',
+  'now_works': 'В исходном плагине подтверждена базовая проверка растра и его преобразование в децибелы. '
+               'Браузер показывает эту последовательность на учебной матрице.',
+  'verification': 'В демо можно выбрать тип значений и сравнить результат расчёта на безопасном '
+                  'синтетическом примере.',
+  'limitations': 'Веб-демо не принимает карты или координаты, не обрабатывает реальные радары и не '
+                 'распознаёт объекты. ИИ-интерпретация остаётся планом.',
+  'status': 'базовый плагин / ИИ запланирован',
+  'tech': ['QGIS', 'PyQGIS', 'SAR', 'Растры', 'Децибелы'],
+  'repo_url': None,
+  'related_repos': [],
+  'demo_url': None,
+  'next_steps': 'Проверить разные форматы и значения NoData на открытых учебных материалах перед расширением '
+                'функций.'}])
+
 FILTERS = [
     ("all", "Все"),
     ("ai-agents", "AI-агенты"),
@@ -1670,6 +1765,8 @@ ZEROCODER_CASE_SLUGS = (
 
 
 # Existing polished landing routes; keep their original generic scenarios available.
+SECOND_SHOWCASE_SLUGS = ("life-os", "meeting-360", "medbot-ai", "lingua-360", "sar-gpt-analyzer", "onboardflow-ai")
+
 PORTFOLIO_LANDING_DEMOS = {
     "elan": "/demos/elan-landing/",
     "corporate-site": "/demos/force-team/",
@@ -1684,6 +1781,12 @@ PORTFOLIO_CONCEPT_CAPTIONS = {
     "telegram-rag-bot": "telegram-rag-bot-ru.vtt",
 }
 PORTFOLIO_GALLERY_LABELS = {
+    "life-os": ("Добавление учебного материала", "Поиск связанных заметок", "Карточка заметки на смартфоне"),
+    "meeting-360": ("Фрагмент учебной расшифровки", "Выделение решения", "Отчёт на смартфоне"),
+    "medbot-ai": ("Поиск учебного источника", "Проверка полноты", "Структура ответа на смартфоне"),
+    "lingua-360": ("Упражнение по английскому", "Обратная связь по испанскому", "Повтор правила на смартфоне"),
+    "sar-gpt-analyzer": ("Проверка геопривязки", "Сводка метаданных", "Нет системы координат"),
+    "onboardflow-ai": ("Чек-лист первого дня", "Маршрутизация кадрового вопроса", "План первой недели на смартфоне"),
     "autosfera-ai": ("Интерфейс демо", "Маршрут в сервис", "Маршрут в продажи"),
     "corporate-site": ("Главный экран", "Виды единоборств", "Расписание"),
     "elan": ("Главный экран", "Услуги и цены", "Этапы консультации"),
@@ -1708,7 +1811,13 @@ def _portfolio_case(case):
             for index, label in enumerate(PORTFOLIO_GALLERY_LABELS[slug], 1)
         ),
     }
-    if slug in PORTFOLIO_CONCEPT_CAPTIONS:
+    if slug in SECOND_SHOWCASE_SLUGS:
+        result.update(
+            image=f"portfolio/{slug}/cover.webp",
+            showcase_video=f"{slug}-showcase-ru.mp4",
+            showcase_captions=f"{slug}-showcase-ru.vtt",
+        )
+    elif slug in PORTFOLIO_CONCEPT_CAPTIONS:
         result.update(
             showcase_video=f"{slug}-concept-ru.mp4",
             showcase_captions=PORTFOLIO_CONCEPT_CAPTIONS[slug],
@@ -1725,7 +1834,7 @@ def get_all_cases():
 def get_case(slug: str):
     for case in CASES:
         if case["slug"] == slug:
-            if slug in ZEROCODER_CASE_SLUGS:
+            if slug in ZEROCODER_CASE_SLUGS or slug in SECOND_SHOWCASE_SLUGS:
                 return _portfolio_case(case)
             return case
     return None

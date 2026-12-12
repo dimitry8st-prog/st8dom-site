@@ -133,7 +133,7 @@ def test_cases_and_details(client):
     assert "не медицинское изделие".encode("utf-8") in vitalis.data
 
     healthy_store = client.get("/cases/healthy-store/")
-    assert b"Zdorowii_magazin" in healthy_store.data
+    assert b"github.com" not in healthy_store.data
     assert "концепция / техническое задание".encode("utf-8") in healthy_store.data
     assert b"case-healthy-store.webp" in healthy_store.data
     assert b"biobalance-promo-16x9.mp4" in healthy_store.data
@@ -145,7 +145,7 @@ def test_cases_and_details(client):
     assert b"autosfera-ai-showcase-v2-poster.jpg" in autosfera.data
 
     reputatsiya = client.get("/cases/dis-reputatsiya-360/")
-    assert b"-_-360" in reputatsiya.data
+    assert b"github.com" not in reputatsiya.data
     assert b"dis-reputatsiya-360-16x9.mp4" in reputatsiya.data
     assert "не служба репутации".encode("utf-8") in reputatsiya.data
 
@@ -160,13 +160,13 @@ def test_cases_and_details(client):
     assert "не замена врача".encode("utf-8") in docpulse.data
 
     mentor = client.get("/cases/ai-nastavnik-360/")
-    assert b"-AI--360" in mentor.data
+    assert b"github.com" not in mentor.data
     assert b"ai-nastavnik-360-16x9.mp4" in mentor.data
     assert b"ai-nastavnik-360-ru.vtt" in mentor.data
     assert "кадровые решения".encode("utf-8") in mentor.data
 
     analyst = client.get("/cases/dis-analyst-360/")
-    assert b"-360" in analyst.data
+    assert b"github.com" not in analyst.data
     assert b"dis-analyst-360-16x9.mp4" in analyst.data
     assert b"dis-analyst-360-ru.vtt" in analyst.data
     assert "не облачная BI".encode("utf-8") in analyst.data
@@ -327,9 +327,9 @@ def test_selected_projects_catalog(client):
         "OnboardFlow-AI",
     ]:
         assert name.encode("utf-8") in page.data
-    assert page.data.count(b"project-video-trigger") == 10
+    assert page.data.count(b"project-video-trigger") == 18
     assert b"knightcat-content-factory-16x9.mp4" in page.data
-    assert b"autosfera-ai-defense.mp4" in page.data
+    assert b"autosfera-ai-showcase-v2.mp4" in page.data
     assert b"dis-reputatsiya-360-16x9.mp4" in page.data
     assert b"ai-nastavnik-360-16x9.mp4" in page.data
     assert b"dis-analyst-360-16x9.mp4" in page.data
@@ -350,7 +350,7 @@ def test_selected_projects_catalog(client):
     assert "GitHub" not in vitalis_card
     assert b'id="project-video-modal"' in page.data
     assert b"portfolio_repo_open" not in page.data
-    assert "Репозиторий готовится к публикации".encode("utf-8") in page.data
+    assert "Репозиторий готовится к публикации".encode("utf-8") not in page.data
 
 
 def test_legal_and_seo(client):

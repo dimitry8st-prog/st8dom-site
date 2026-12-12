@@ -179,7 +179,7 @@
       updateButton();
     }
     function keepEmbeddedSilent() {
-      if (!video.muted) video.muted = true;
+      if (video.getAttribute("data-native-audio") !== "true" && !video.muted) video.muted = true;
       voice.volume = video.volume;
     }
     video.defaultMuted = true;
@@ -216,6 +216,7 @@
   if (videoModal) {
     const videoPlayer = videoModal.querySelector(".project-video-player");
     const videoSource = videoPlayer ? videoPlayer.querySelector("source") : null;
+    const videoTrack = videoPlayer ? videoPlayer.querySelector("track") : null;
     const videoTitle = videoModal.querySelector("#project-video-title");
     const videoClose = videoModal.querySelector(".project-video-close");
 
@@ -224,14 +225,29 @@
       videoPlayer.pause();
       videoPlayer.removeAttribute("poster");
       videoPlayer.removeAttribute("data-clean-voice-src");
-      videoSource.setAttribute("src", "");
+      videoSource.removeAttribute("src");
+      if (videoTrack) {
+        videoTrack.track.mode = "disabled";
+        videoTrack.removeAttribute("src");
+      }
       videoPlayer.load();
     }
 
     document.querySelectorAll(".project-video-trigger").forEach(function (button) {
       button.addEventListener("click", function () {
         if (!videoPlayer || !videoSource) return;
-        videoPlayer.setAttribute("data-clean-voice-src", button.getAttribute("data-video-voice-src") || "");
+        const narration = button.getAttribute("data-video-voice-src") || "";
+        videoPlayer.setAttribute("data-clean-voice-src", narration);
+        videoPlayer.setAttribute("data-native-audio", narration ? "false" : "true");
+        videoPlayer.muted = Boolean(narration);
+        if (videoTrack) {
+          videoTrack.track.mode = "disabled";
+          const caption = button.getAttribute("data-video-caption-src");
+          if (caption) {
+            videoTrack.setAttribute("src", caption);
+            videoTrack.track.mode = "showing";
+          } else videoTrack.removeAttribute("src");
+        }
         videoSource.setAttribute("src", button.getAttribute("data-video-src") || "");
         videoPlayer.setAttribute("poster", button.getAttribute("data-video-poster") || "");
         if (videoTitle) videoTitle.textContent = button.getAttribute("data-video-title") || "Видео проекта";

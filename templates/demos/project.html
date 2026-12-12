@@ -4,14 +4,14 @@
 {% block description %}{{ demo.headline }}. Сценарии, примеры результата и заявка на внедрение.{% endblock %}
 {% block canonical %}{{ site_url }}{{ demo.url }}{% endblock %}
 {% block content %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/project-demos.css', v='20261212-portfolio') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/project-demos.css', v='20261212-seven') }}">
 <div class="container demo-page">
   <aside class="demo-notice">Портфолио Степанова Д.А. · Интерактивный пример на тестовых данных. Рабочие сервисы не вызываются.</aside>
   <nav class="demo-nav" aria-label="Разделы демонстрации">
-    <a href="#benefits">Возможности</a>{% if demo.periods %}<a href="#dashboard">Дашборд</a>{% endif %}<a href="#example">Попробовать</a><a href="#process">Этапы</a><a href="#faq">Вопросы</a><a href="#request">Обсудить внедрение</a>
+    <a href="#benefits">Возможности</a>{% if demo.periods %}<a href="#dashboard">Дашборд</a>{% endif %}{% if demo.lab %}<a href="#workbench">Практикум</a>{% endif %}<a href="#example">Попробовать</a><a href="#process">Этапы</a><a href="#faq">Вопросы</a><a href="#request">Обсудить внедрение</a>
   </nav>
   <section class="hero demo-hero">
-    <div><p class="eyebrow">{{ demo.name }} · демонстрация</p><h1>{{ demo.headline }}</h1><p class="hero-sub">{{ demo.audience }}</p><p>{{ demo.summary }}</p><div class="hero-cta"><a class="btn btn-primary" href="#example">Посмотреть пример</a><a class="btn btn-ghost" href="#request">Обсудить такой проект</a></div></div>
+    <div><p class="eyebrow">{{ demo.name }} · демонстрация</p><h1>{{ demo.headline }}</h1><p class="hero-sub">{{ demo.audience }}</p><p>{{ demo.summary }}</p><div class="hero-cta"><a class="btn btn-primary" href="{% if demo.lab %}#workbench{% elif demo.periods %}#dashboard{% else %}#example{% endif %}">Посмотреть пример</a><a class="btn btn-ghost" href="#request">Обсудить такой проект</a></div></div>
     <figure class="demo-cover"><img src="{{ url_for('static', filename='images/' + demo.image) }}" alt="{{ demo.image_alt }}" width="600" height="340"></figure>
   </section>
   <section class="s" id="benefits"><p class="eyebrow">Для вашей задачи</p><h2>Что показывает проект</h2><div class="demo-feature-grid">{% for title, body in demo.features %}<article><span class="demo-number">{{ '%02d'|format(loop.index) }}</span><h3>{{ title }}</h3><p>{{ body }}</p></article>{% endfor %}</div></section>
@@ -40,6 +40,63 @@
     <div class="demo-table-wrap"><table class="demo-kpi-table"><caption>Сводка · синтетический набор</caption><thead><tr><th scope="col">Месяц</th><th scope="col">Обращения</th><th scope="col">Покупки</th><th scope="col">Выручка</th></tr></thead><tbody>
       {% for period in demo.periods %}<tr><th scope="row">{{ period.label }}</th><td>{{ period.leads }}</td><td>{{ period.purchases }}</td><td>{{ '{:,}'.format(period.revenue)|replace(',', ' ') }} ₽</td></tr>{% endfor %}
     </tbody></table></div>
+    <article class="demo-doc-search">
+      <h3>Сравнить периоды и получить дайджест</h3>
+      <p>Сравнение с базовым периодом; данные тестовые. Причины изменений по этой таблице не определяются.</p>
+      <label for="kpi-compare">Базовый период</label>
+      <select id="kpi-compare" data-kpi-compare>{% for period in demo.periods %}<option value="{{ loop.index0 }}"{% if loop.revindex == 2 %} selected{% endif %}>{{ period.label }}</option>{% endfor %}</select>
+      <p class="demo-live" role="status" data-kpi-digest></p>
+      <script type="application/json" id="demo-kpi-periods">{{ demo.periods|tojson }}</script>
+    </article>
+  </section>
+  {% endif %}
+  {% if demo.lab %}
+  <section class="s" id="workbench" data-demo-lab>
+    <p class="eyebrow">Практикум · учебный режим</p>
+    <h2>{{ demo.lab.title }}</h2>
+    <p>{{ demo.lab.intro }}</p>
+    <label for="lab-step">{% if demo.lab.quiz %}Язык{% else %}Этап{% endif %}</label>
+    <select id="lab-step" data-lab-picker>{% for step in demo.lab.views %}<option value="{{ loop.index0 }}">{{ step[0] }}</option>{% endfor %}</select>
+    {% for step in demo.lab.views %}
+    {% set index = loop.index0 %}
+    <article class="demo-lab-panel" data-lab-panel="{{ index }}"{% if not loop.first %} hidden{% endif %}>
+      <h3>{{ step[0] }}</h3>
+      <p>{{ step[1] }}</p>
+      <p class="demo-route">{{ step[2] }}</p>
+      {% if demo.lab.quiz %}
+      {% set quiz = demo.lab.quiz[index] %}
+      <fieldset data-lab-quiz data-correct="{{ quiz.correct }}">
+        <legend>Выберите перевод</legend>
+        {% for option in quiz.options %}<label class="demo-lab-choice"><input type="radio" name="lab-quiz-{{ index }}" value="{{ loop.index0 }}"> {{ option }}</label>{% endfor %}
+        <button type="button" class="btn btn-primary" data-lab-check>Проверить перевод</button>
+        <p role="status" class="demo-live" data-lab-feedback></p>
+        <details><summary>Повторить правило</summary><p>{{ quiz.review }}</p></details>
+      </fieldset>
+      {% endif %}
+      {% if demo.lab.checklists and demo.lab.checklists[index] %}
+      <fieldset data-lab-checklist>
+        <legend>Учебный чек-лист</legend>
+        {% for item in demo.lab.checklists[index] %}<label class="demo-lab-choice"><input type="checkbox"> {{ item }}</label>{% endfor %}
+        <p role="status" class="demo-live" data-lab-count>0 из {{ demo.lab.checklists[index]|length }} выполнено</p>
+      </fieldset>
+      {% endif %}
+    </article>
+    {% endfor %}
+    {% if demo.lab.quiz %}<p role="status" class="demo-live" data-lab-progress>Пройдено: 0 из {{ demo.lab.quiz|length }}</p>{% endif %}
+    {% if demo.slug == 'sar-gpt-analyzer' %}
+    <article class="demo-doc-search">
+      <h3>Сравните формулы преобразования</h3>
+      <p>Вычисление проводится только для примера x = 4 относительно единичного эталона.</p>
+      <label for="lab-db-mode">Тип исходного значения</label>
+      <select id="lab-db-mode" data-lab-db-mode>
+        <option value="amplitude">Амплитуда</option>
+        <option value="intensity">Интенсивность (мощность)</option>
+        <option value="db">Значение уже в дБ</option>
+      </select>
+      <p role="status" class="demo-live" data-lab-db-result>20 × log₁₀(4) ≈ 12,04 дБ</p>
+    </article>
+    {% endif %}
+    <noscript><p>Для смены этапов нужен JavaScript. Примеры ниже можно прочитать без запуска.</p></noscript>
   </section>
   {% endif %}
   <section class="s" id="example" data-project-demo>
@@ -87,5 +144,5 @@
   <section class="s demo-faq" id="faq"><p class="eyebrow">Перед внедрением</p><h2>Частые вопросы</h2><details><summary>{{ demo.faq[0] }}</summary><p>{{ demo.faq[1] }}</p></details><details><summary>Можно ли использовать свои данные?</summary><p>В публичном примере используются только подготовленные тестовые сведения. Для рабочего проекта отдельно согласуем источники, доступы, проверку результата и обработку данных.</p></details><details><summary>Как обсуждается стоимость и запуск?</summary><p>Сначала уточняем задачу, объём работ и интеграции. Затем согласуем состав проекта и условия приёмки. Цена и срок определяются по вашему запросу.</p></details></section>
   <section class="s demo-contact" id="request"><div><p class="eyebrow">Ваш следующий шаг</p><h2>Нужен такой проект?</h2><p>Опишите процесс, исходные данные и ожидаемый результат. Обращение по проекту «{{ demo.name }}» попадёт в общую очередь заявок портала ДИС.</p><p>Не отправляйте медицинские документы, пароли и другие чувствительные сведения через эту форму.</p><div class="hero-cta">{% if demo.case_slug %}<a class="btn btn-ghost" href="{{ url_for('case_detail', slug=demo.case_slug) }}">О проекте на портале</a>{% endif %}</div></div><div class="demo-form-panel"><h3>Обсудить внедрение</h3>{{ render_inquiry_form(form) }}</div></section>
 </div>
-<script src="{{ url_for('static', filename='js/project-demos.js', v='20261212-portfolio') }}" defer></script>
+<script src="{{ url_for('static', filename='js/project-demos.js', v='20261212-seven') }}" defer></script>
 {% endblock %}
