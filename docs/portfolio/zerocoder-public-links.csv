@@ -1,0 +1,12 @@
+name,zerocoder_url,st8dom_case_url,st8dom_demo_url,live_http,review
+LegalBot,не проверено,https://st8dom.ru/cases/legalbot/,,200,страница живая до этой ветки; ссылка карточки Zerocoder не менялась
+ÉLAN,не проверено,https://st8dom.ru/cases/elan/,,200,страница живая до этой ветки; ссылка карточки Zerocoder не менялась
+RAG-ассистент ChromaDB,не проверено,https://st8dom.ru/cases/rag-chromadb-cache/,,404,локальный кейс подготовлен; на живом сайте адреса ещё нет
+FAQ-ассистент,не проверено,https://st8dom.ru/cases/faq-assistant/,,200,страница живая до этой ветки; MP4 ролика нет
+Multimodal AI Assistant,не проверено,https://st8dom.ru/cases/multimodal-ai-assistant/,,404,локальный кейс подготовлен; на живом сайте адреса ещё нет
+QuickReply,не проверено,https://st8dom.ru/cases/telegram-bot/,,200,страница живая до этой ветки; ссылка карточки Zerocoder не менялась
+Telegram RAG Bot,не проверено,https://st8dom.ru/cases/telegram-rag-bot/,,404,локальный кейс подготовлен; на живом сайте адреса ещё нет
+KPI Pulse,не проверено,https://st8dom.ru/cases/kpi-pulse/,https://st8dom.ru/demos/kpi-pulse/,404,кейс на живом сайте не проверен; локально страница и учебное демо есть
+AutoSfera AI,не проверено,https://st8dom.ru/cases/autosfera-ai/,,200,страница живая до этой ветки; ролик — запись защиты 316,7 с
+Лендинг психолога,не проверено,https://st8dom.ru/cases/psychologist-landing/,https://st8dom.ru/demos/psychologist/,200,демо тоже ответило 200; ссылка карточки Zerocoder не менялась
+Force Team,не проверено,https://st8dom.ru/cases/corporate-site/,,200,страница живая до этой ветки; ссылка карточки Zerocoder не менялась

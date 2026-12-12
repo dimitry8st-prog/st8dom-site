@@ -21,15 +21,26 @@
         <p class="hero-sub">{{ case.card_summary }}</p>
         <p class="trust-line">Статус: {{ case.status }}</p>
         <div class="hero-cta">
-          {% if case.demo_url %}
-            <a class="btn btn-ghost" href="{{ case.demo_url }}">Открыть демонстрацию</a>
-          {% endif %}
-          {% if case.slug == 'psychologist-landing' %}
-            <a class="btn btn-ghost" href="{{ url_for('contact', topic='website', project='psychologist-landing') }}">Обсудить такой сайт</a>
-          {% elif case.demo_reel %}
-            <a class="btn btn-ghost" href="{{ url_for('contact', topic='faq', project=case.slug) }}">Обсудить внедрение</a>
+          {% if case.hide_public_sources %}
+            {% if case.demo_url %}
+              <a class="btn btn-ghost" href="{{ case.demo_url }}">Смотреть демо</a>
+            {% endif %}
+            {% if case.slug == 'psychologist-landing' %}
+              <a class="btn btn-ghost" href="{{ url_for('contact', topic='website', project=case.slug) }}">Обсудить адаптацию</a>
+            {% else %}
+              <a class="btn btn-ghost" href="{{ url_for('contact', project=case.slug) }}">Обсудить адаптацию</a>
+            {% endif %}
           {% else %}
-            <a class="btn btn-ghost" href="{{ url_for('contact', project=case.slug) }}">Обсудить похожее</a>
+            {% if case.demo_url %}
+              <a class="btn btn-ghost" href="{{ case.demo_url }}">Открыть демонстрацию</a>
+            {% endif %}
+            {% if case.slug == 'psychologist-landing' %}
+              <a class="btn btn-ghost" href="{{ url_for('contact', topic='website', project='psychologist-landing') }}">Обсудить такой сайт</a>
+            {% elif case.demo_reel %}
+              <a class="btn btn-ghost" href="{{ url_for('contact', topic='faq', project=case.slug) }}">Обсудить внедрение</a>
+            {% else %}
+              <a class="btn btn-ghost" href="{{ url_for('contact', project=case.slug) }}">Обсудить похожее</a>
+            {% endif %}
           {% endif %}
         </div>
       </div>
@@ -58,7 +69,7 @@
         {% if case.video_captions %}
         <track kind="captions" srclang="ru" label="Русский" default src="{{ url_for('static', filename='subtitles/' + case.video_captions, v=case.media_version|default(none)) }}">
         {% endif %}
-        {{ case.video_fallback or 'Демонстрация бота. Если плеер не открывается, откройте репозиторий.' }}
+        {{ case.video_fallback or ('Демонстрация на этой странице.' if case.hide_public_sources else 'Демонстрация бота. Если плеер не открывается, откройте репозиторий.') }}
       </video>
     </div>
     {% if case.video_note %}
@@ -88,15 +99,26 @@
       {% for tag in case.tech %}<span class="tag">{{ tag }}</span> {% endfor %}
     </p>
     <div class="case-actions">
-      {% if case.demo_url %}
-        <a class="btn btn-ghost" href="{{ case.demo_url }}" target="_blank" rel="noopener">Демо</a>
-      {% endif %}
-      {% if case.demo_reel %}
-        <a class="btn btn-ghost" href="{{ url_for('contact', topic='faq') }}">Обсудить внедрение</a>
+      {% if case.hide_public_sources %}
+        {% if case.demo_url %}
+          <a class="btn btn-ghost" href="{{ case.demo_url }}">Смотреть демо</a>
+        {% endif %}
+        {% if case.slug == 'psychologist-landing' %}
+          <a class="btn btn-ghost" href="{{ url_for('contact', topic='website', project=case.slug) }}">Обсудить адаптацию</a>
+        {% else %}
+          <a class="btn btn-ghost" href="{{ url_for('contact', project=case.slug) }}">Обсудить адаптацию</a>
+        {% endif %}
+      {% else %}
+        {% if case.demo_url %}
+          <a class="btn btn-ghost" href="{{ case.demo_url }}" target="_blank" rel="noopener">Демо</a>
+        {% endif %}
+        {% if case.demo_reel %}
+          <a class="btn btn-ghost" href="{{ url_for('contact', topic='faq') }}">Обсудить внедрение</a>
+        {% endif %}
       {% endif %}
       <a class="btn btn-tg" href="{{ telegram_url }}" data-track="telegram_click">Telegram-бот готовится</a>
     </div>
-    {% if case.related_repos %}
+    {% if case.related_repos and not case.hide_public_sources %}
       <h2>Связанные репозитории</h2>
       <ul>
         {% for repo in case.related_repos %}

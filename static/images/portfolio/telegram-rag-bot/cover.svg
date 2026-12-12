@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" role="img" aria-label="Демонстрационный макет Telegram RAG-бота">
+  <rect width="1200" height="800" fill="#172641"/>
+  <rect x="72" y="72" width="1056" height="656" rx="28" fill="#243656" stroke="#e8aa53" stroke-width="4"/>
+  <text x="112" y="220" fill="#e8aa53" font-family="Segoe UI, sans-serif" font-size="28">Демонстрационный макет</text>
+  <text x="112" y="320" fill="#eaf1ff" font-family="Segoe UI, sans-serif" font-size="60" font-weight="700">Ответ по документам</text>
+  <text x="112" y="400" fill="#c5d4ea" font-family="Segoe UI, sans-serif" font-size="32">Локальный поиск фрагментов и контекст для модели</text>
+  <text x="112" y="620" fill="#8ba9d5" font-family="Segoe UI, sans-serif" font-size="24">Не снимок рабочего интерфейса</text>
+</svg>

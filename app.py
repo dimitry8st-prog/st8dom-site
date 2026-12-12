@@ -315,8 +315,8 @@ def create_app() -> Flask:
 
         if (
             expected_password
-            and hmac.compare_digest(supplied_user or "", expected_user)
-            and hmac.compare_digest(supplied_password or "", expected_password)
+            and hmac.compare_digest((supplied_user or "").encode("utf-8"), expected_user.encode("utf-8"))
+            and hmac.compare_digest((supplied_password or "").encode("utf-8"), expected_password.encode("utf-8"))
         ):
             return None
 
@@ -1144,7 +1144,8 @@ def create_app() -> Flask:
         case = get_case(slug)
         if not case:
             abort(404)
-        case = {**case, "demo_url": case.get("demo_url") or get_demo(slug)["url"]}
+        demo = get_demo(slug)
+        case = {**case, "demo_url": case.get("demo_url") or (demo["url"] if demo else None)}
         others = [item for item in get_all_cases() if item["slug"] != slug]
         return render_template(
             "case_detail.html",
