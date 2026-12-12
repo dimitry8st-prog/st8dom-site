@@ -72,8 +72,7 @@ jobs:
             [ -z "$PREV" ] && PREV=latest
             set_tag() { sed -i '/^APP_TAG=/d' .env; echo "APP_TAG=$1" >> .env; }
 
-            # На VPS хранились старые, уже не используемые образы.
-            # Docker сохраняет образ каждого запущенного контейнера и все тома.
+            # Before touching the current container or image, verify a local recovery point.
             # A fail-closed, on-host backup before any mutation of the running deployment.
             # Secrets and private data remain on the VPS; nothing is uploaded to Actions.
             umask 077
@@ -122,8 +121,8 @@ jobs:
             chmod -R go-rwx "$BACKUP_DIR"
             echo 'PREDEPLOY_BACKUP_VERIFIED: on-host snapshot and rollback metadata saved'
             
-            # Preserve the existing running image and leave a verified recovery point.
-                        docker image prune -a -f
+            # Existing running image remains retained for recovery.
+            docker image prune -a -f
             set_tag "${{ github.sha }}"
             if ! docker compose pull app; then
               set_tag "$PREV"
