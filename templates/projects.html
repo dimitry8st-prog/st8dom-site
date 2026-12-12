@@ -54,7 +54,9 @@
         <a class="btn btn-ghost btn-sm" href="{{ url_for('case_detail', slug=project.case_slug) }}">Подробнее</a>
         {% endif %}
       </div>
+      {% if project.case_slug not in ["autosfera-ai", "legalbot", "elan", "psychologist-landing", "kpi-pulse"] %}
       <span class="repository-pending">Репозиторий готовится к публикации</span>
+      {% endif %}
     </article>
     {% endfor %}
   </div>

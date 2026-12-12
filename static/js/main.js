@@ -208,7 +208,9 @@
       updateButton();
     });
   }
-  document.querySelectorAll(".case-video video, .project-video-player").forEach(setupProjectNarration);
+  document.querySelectorAll(".case-video video, .project-video-player").forEach(function (video) {
+    if (!video.hasAttribute("data-embedded-narration")) setupProjectNarration(video);
+  });
 
   const videoModal = document.getElementById("project-video-modal");
   if (videoModal) {

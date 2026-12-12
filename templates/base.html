@@ -21,6 +21,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v='20261009-lifeos-tree') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/psychologist-cover.css', v='20261003-project-demos') }}">
   {% if page_id == 'about' %}<link rel="stylesheet" href="{{ url_for('static', filename='css/about-author.css', v='20261208-portrait') }}">{% endif %}
+  {% block extra_css %}{% endblock %}
   {% block jsonld %}
   <script type="application/ld+json">
   {
@@ -129,7 +130,7 @@
   {% endif %}
   <script>window.ST8DOM_ANALYTICS_ID = {{ analytics_id|tojson }};</script>
   <script src="{{ url_for('static', filename='js/analytics.js') }}" defer></script>
-  <script src="{{ url_for('static', filename='js/main.js', v='20261003-narration-buffering') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/main.js', v='20261212-portfolio-narration') }}" defer></script>
   {% if chat_enabled and page_id != 'admin' and not medical_context|default(false) %}
   <script src="{{ url_for('static', filename='js/chat-widget.js') }}" defer></script>
   {% endif %}

@@ -72,8 +72,56 @@ jobs:
             [ -z "$PREV" ] && PREV=latest
             set_tag() { sed -i '/^APP_TAG=/d' .env; echo "APP_TAG=$1" >> .env; }
 
-            # На VPS хранились старые, уже не используемые образы.
-            # Docker сохраняет образ каждого запущенного контейнера и все тома.
+            # Before touching the current container or image, verify a local recovery point.
+            # A fail-closed, on-host backup before any mutation of the running deployment.
+            # Secrets and private data remain on the VPS; nothing is uploaded to Actions.
+            umask 077
+            BACKUP_ROOT=/srv/st8dom/.backups
+            mkdir -p "$BACKUP_ROOT"
+            chmod 700 "$BACKUP_ROOT"
+            BACKUP_DIR=$(mktemp -d "$BACKUP_ROOT/predeploy-$(date -u +%Y%m%dT%H%M%SZ).XXXXXX")
+            APP_CID=$(docker compose ps -q app)
+            if [ -z "$APP_CID" ]; then echo 'PREDEPLOY_BACKUP_FAILED: current app missing'; exit 1; fi
+            test -f .env || { echo 'PREDEPLOY_BACKUP_FAILED: environment file missing'; exit 1; }
+            cp -p .env "$BACKUP_DIR/.env"
+            for f in compose.yml compose.yaml docker-compose.yml docker-compose.yaml; do if [ -f "$f" ]; then cp -p "$f" "$BACKUP_DIR/$f"; fi; done
+            if [ -f private/lifeos-vitalis.json ]; then mkdir -p "$BACKUP_DIR/private"; cp -p private/lifeos-vitalis.json "$BACKUP_DIR/private/lifeos-vitalis.json"; fi
+            # For SQLite use the online Backup API, not a live-file copy (WAL-safe).
+            # Non-SQLite database deployments stop here until a verified matching backup procedure is configured.
+            docker compose exec -T app python - <<'PY'
+            from app import app
+            from sqlalchemy.engine.url import make_url
+            from pathlib import Path
+            from urllib.parse import quote
+            import sqlite3
+            url = make_url(app.config['SQLALCHEMY_DATABASE_URI'])
+            if url.get_backend_name() != 'sqlite':
+                raise SystemExit('PREDEPLOY_BACKUP_FAILED: database is not SQLite; configure pg_dump before deployment')
+            db_path = Path(url.database or '')
+            if not db_path.is_absolute(): db_path = Path('/app') / db_path
+            if not db_path.is_file(): raise SystemExit('PREDEPLOY_BACKUP_FAILED: SQLite file missing')
+            source = sqlite3.connect('file:' + quote(str(db_path), safe='/') + '?mode=ro', uri=True)
+            dest = sqlite3.connect('/tmp/st8dom-predeploy-site.db')
+            try:
+                source.backup(dest)
+                verified = dest.execute('PRAGMA quick_check').fetchone()
+                if verified != ('ok',): raise SystemExit('PREDEPLOY_BACKUP_FAILED: SQLite integrity check failed')
+            finally:
+                dest.close()
+                source.close()
+            print('PREDEPLOY_SQLITE_BACKUP_OK')
+            PY
+            docker cp "$APP_CID:/tmp/st8dom-predeploy-site.db" "$BACKUP_DIR/site.db"
+            docker compose exec -T app rm -f /tmp/st8dom-predeploy-site.db
+            test -s "$BACKUP_DIR/site.db" || { echo 'PREDEPLOY_BACKUP_FAILED: empty DB snapshot'; exit 1; }
+            sha256sum "$BACKUP_DIR/site.db" > "$BACKUP_DIR/site.db.sha256"
+            (cd "$BACKUP_DIR" && sha256sum -c site.db.sha256)
+            docker inspect -f '{{.Image}}' "$APP_CID" > "$BACKUP_DIR/previous-image-id.txt"
+            printf '%s\n' "$PREV" > "$BACKUP_DIR/previous-app-tag.txt"
+            chmod -R go-rwx "$BACKUP_DIR"
+            echo 'PREDEPLOY_BACKUP_VERIFIED: on-host snapshot and rollback metadata saved'
+            
+            # Existing running image remains retained for recovery.
             docker image prune -a -f
             set_tag "${{ github.sha }}"
             if ! docker compose pull app; then

@@ -122,7 +122,7 @@ def test_cases_and_details(client):
     assert "решение человеку".encode("utf-8") in knightcat.data
 
     autosfera = client.get("/cases/autosfera-ai/")
-    assert b"AutoSfera-AI-" in autosfera.data
+    assert b"github.com" not in autosfera.data
     assert "18 зарегистрированных skills".encode("utf-8") in autosfera.data
     assert "контролируемая beta".encode("utf-8") in autosfera.data
 
@@ -140,9 +140,9 @@ def test_cases_and_details(client):
     assert b"biobalance-promo-poster.webp" in healthy_store.data
     assert b"biobalance-promo-ru.vtt" in healthy_store.data
     assert b'preload="metadata"' in healthy_store.data
-    assert b"case-autosfera-ai-v2.webp" in autosfera.data
-    assert b"autosfera-ai-defense.mp4" in autosfera.data
-    assert b"autosfera-ai-defense-poster.png" in autosfera.data
+    assert b"portfolio/autosfera-ai/cover.webp" in autosfera.data
+    assert b"autosfera-ai-showcase-v2.mp4" in autosfera.data
+    assert b"autosfera-ai-showcase-v2-poster.jpg" in autosfera.data
 
     reputatsiya = client.get("/cases/dis-reputatsiya-360/")
     assert b"-_-360" in reputatsiya.data
@@ -150,7 +150,7 @@ def test_cases_and_details(client):
     assert "не служба репутации".encode("utf-8") in reputatsiya.data
 
     legalbot = client.get("/cases/legalbot/")
-    assert b"JustBot" in legalbot.data
+    assert b"github.com" not in legalbot.data
     assert b"legalbot-demo.mp4" in legalbot.data
     assert "не замена юриста".encode("utf-8") in legalbot.data
 
@@ -173,8 +173,9 @@ def test_cases_and_details(client):
 
     faq = client.get("/cases/faq-assistant/")
     assert faq.status_code == 200
-    assert b"Faq_assistants" in faq.data
-    assert "Обсудить внедрение".encode("utf-8") in faq.data
+    assert b"github.com" not in faq.data
+    assert "Обсудить проект".encode("utf-8") in faq.data
+    assert b"faq-assistant-concept-ru.mp4" in faq.data
     assert "Текстовая расшифровка ролика".encode("utf-8") in faq.data
     assert b"faq-assistant-poster.webp" in faq.data
     assert b"faq-assistant-ru.vtt" in faq.data

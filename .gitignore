@@ -16,3 +16,5 @@ videos/
 node_modules/
 *.docx
 !static/downloads/*.docx
+
+!static/demos/legalbot/sample-draft.docx

@@ -1,0 +1,32 @@
+.portfolio-booking-demo {
+  display: grid;
+  min-width: 0;
+  gap: .75rem;
+  margin: 0 0 1.4rem;
+  padding: 1rem;
+  border: 1px solid #536297;
+  border-radius: .6rem;
+  background: #101943;
+  color: #fff;
+}
+.portfolio-booking-demo legend {
+  border-radius: .35rem;
+  padding: .2rem .55rem;
+  background: #101943;
+  color: #ffcbac;
+}
+.portfolio-booking-demo label { display: grid; gap: .3rem; }
+.portfolio-booking-demo select, .portfolio-booking-demo button {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.5rem;
+  border: 1px solid #566597;
+  border-radius: .35rem;
+  padding: .4rem;
+  background: #f5f7ff;
+  color: #162352;
+  font: inherit;
+}
+.portfolio-booking-demo button { background: #ffb078; border-color: #ffb078; font-weight: 700; cursor: pointer; }
+.portfolio-booking-demo :focus-visible { outline: 3px solid #ffbc8f; outline-offset: 3px; }
+.portfolio-booking-demo output:empty { display: none; }
