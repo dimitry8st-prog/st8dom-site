@@ -78,6 +78,13 @@
   </section>
   {% endif %}
 
+  {% if case.narration and not case.video and not case.demo_reel %}
+  <section class="s prose" aria-labelledby="case-narration-heading">
+    <h2 id="case-narration-heading">Текстовое сопровождение</h2>
+    <p>{{ case.narration }}</p>
+  </section>
+  {% endif %}
+
   <section class="s prose">
     <h2>Проблема</h2>
     <p>{{ case.problem }}</p>

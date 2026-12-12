@@ -140,9 +140,9 @@ def test_cases_and_details(client):
     assert b"biobalance-promo-poster.webp" in healthy_store.data
     assert b"biobalance-promo-ru.vtt" in healthy_store.data
     assert b'preload="metadata"' in healthy_store.data
-    assert b"case-autosfera-ai-v2.webp" in autosfera.data
-    assert b"autosfera-ai-defense.mp4" in autosfera.data
-    assert b"autosfera-ai-defense-poster.png" in autosfera.data
+    assert b"portfolio/autosfera-ai/cover.webp" in autosfera.data
+    assert b"autosfera-ai-showcase-v2.mp4" in autosfera.data
+    assert b"autosfera-ai-showcase-v2-poster.jpg" in autosfera.data
 
     reputatsiya = client.get("/cases/dis-reputatsiya-360/")
     assert b"-_-360" in reputatsiya.data
